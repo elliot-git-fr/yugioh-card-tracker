@@ -1,0 +1,32 @@
+"use client";
+
+import { useActionState } from "react";
+import { resetPasswordAction } from "@/lib/actions/auth";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SubmitButton } from "./submit-button";
+import { FieldError } from "./field-error";
+
+export function ResetPasswordForm() {
+  const [state, formAction] = useActionState(resetPasswordAction, null);
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="password">Nouveau mot de passe</Label>
+        <Input id="password" name="password" type="password" autoComplete="new-password" required />
+        <p className="text-xs text-muted-foreground">
+          12 caractères minimum, avec majuscule, minuscule, chiffre et symbole.
+        </p>
+        <FieldError errors={state?.fieldErrors?.password} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
+        <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required />
+        <FieldError errors={state?.fieldErrors?.confirmPassword} />
+      </div>
+      {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
+      <SubmitButton>Mettre à jour le mot de passe</SubmitButton>
+    </form>
+  );
+}

@@ -1,0 +1,78 @@
+import "server-only";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { withUserRLS } from "@/lib/db/with-rls";
+import { cardPrints, cards, userCollection } from "@/lib/db/schema";
+
+export async function getDashboardStats(userId: string) {
+  return withUserRLS(userId, async (tx) => {
+    const [totals] = await tx
+      .select({
+        totalCards: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`,
+        uniqueCards: sql<number>`count(distinct ${userCollection.cardId})::int`,
+        estimatedValue: sql<string>`coalesce(sum(coalesce(${userCollection.estimatedPrice}, ${userCollection.purchasePrice}, 0) * ${userCollection.quantity}), 0)`,
+      })
+      .from(userCollection)
+      .where(eq(userCollection.userId, userId));
+
+    const recentAdditions = await tx
+      .select({
+        id: userCollection.id,
+        quantity: userCollection.quantity,
+        createdAt: userCollection.createdAt,
+        cardName: cards.name,
+        imageUrlSmall: sql<string | null>`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`,
+      })
+      .from(userCollection)
+      .innerJoin(cards, eq(cards.id, userCollection.cardId))
+      .where(eq(userCollection.userId, userId))
+      .orderBy(sql`${userCollection.createdAt} desc`)
+      .limit(5);
+
+    const mostValuable = await tx
+      .select({
+        id: userCollection.id,
+        cardName: cards.name,
+        imageUrlSmall: sql<string | null>`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`,
+        estimatedPrice: userCollection.estimatedPrice,
+        quantity: userCollection.quantity,
+      })
+      .from(userCollection)
+      .innerJoin(cards, eq(cards.id, userCollection.cardId))
+      .where(and(eq(userCollection.userId, userId), isNotNull(userCollection.estimatedPrice)))
+      .orderBy(sql`${userCollection.estimatedPrice} desc`)
+      .limit(5);
+
+    const byRarity = await tx
+      .select({
+        rarity: sql<string>`coalesce(${cardPrints.setRarity}, 'Non spécifié')`.as("rarity"),
+        count: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as("count"),
+      })
+      .from(userCollection)
+      .leftJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
+      .where(eq(userCollection.userId, userId))
+      .groupBy(sql`coalesce(${cardPrints.setRarity}, 'Non spécifié')`)
+      .orderBy(sql`count desc`);
+
+    const bySet = await tx
+      .select({
+        setName: sql<string>`coalesce(${cardPrints.setName}, 'Non spécifié')`.as("set_name"),
+        count: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as("count"),
+      })
+      .from(userCollection)
+      .leftJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
+      .where(eq(userCollection.userId, userId))
+      .groupBy(sql`coalesce(${cardPrints.setName}, 'Non spécifié')`)
+      .orderBy(sql`count desc`)
+      .limit(10);
+
+    return {
+      totalCards: totals?.totalCards ?? 0,
+      uniqueCards: totals?.uniqueCards ?? 0,
+      estimatedValue: Number(totals?.estimatedValue ?? 0),
+      recentAdditions,
+      mostValuable,
+      byRarity,
+      bySet,
+    };
+  });
+}
