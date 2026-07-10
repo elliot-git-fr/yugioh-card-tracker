@@ -3,7 +3,10 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { withUserRLS } from "@/lib/db/with-rls";
 import { cardPrints, cards, userCollection } from "@/lib/db/schema";
 
-export async function getDashboardStats(userId: string) {
+export async function getDashboardStats(
+  userId: string,
+  unspecifiedLabel: string,
+) {
   return withUserRLS(userId, async (tx) => {
     const [totals] = await tx
       .select({
@@ -20,7 +23,9 @@ export async function getDashboardStats(userId: string) {
         quantity: userCollection.quantity,
         createdAt: userCollection.createdAt,
         cardName: cards.name,
-        imageUrlSmall: sql<string | null>`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`,
+        imageUrlSmall: sql<
+          string | null
+        >`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`,
       })
       .from(userCollection)
       .innerJoin(cards, eq(cards.id, userCollection.cardId))
@@ -32,13 +37,20 @@ export async function getDashboardStats(userId: string) {
       .select({
         id: userCollection.id,
         cardName: cards.name,
-        imageUrlSmall: sql<string | null>`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`,
+        imageUrlSmall: sql<
+          string | null
+        >`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`,
         estimatedPrice: userCollection.estimatedPrice,
         quantity: userCollection.quantity,
       })
       .from(userCollection)
       .innerJoin(cards, eq(cards.id, userCollection.cardId))
-      .where(and(eq(userCollection.userId, userId), isNotNull(userCollection.estimatedPrice)))
+      .where(
+        and(
+          eq(userCollection.userId, userId),
+          isNotNull(userCollection.estimatedPrice),
+        ),
+      )
       .orderBy(sql`${userCollection.estimatedPrice} desc`)
       .limit(5);
 
@@ -48,24 +60,36 @@ export async function getDashboardStats(userId: string) {
     // is NOT NULL with default '', never SQL NULL, for rows that do exist).
     const byRarity = await tx
       .select({
-        rarity: sql<string>`coalesce(nullif(${cardPrints.setRarity}, ''), 'Non spécifié')`.as("rarity"),
-        count: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as("count"),
+        rarity:
+          sql<string>`coalesce(nullif(${cardPrints.setRarity}, ''), ${unspecifiedLabel})`.as(
+            "rarity",
+          ),
+        count:
+          sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as(
+            "count",
+          ),
       })
       .from(userCollection)
       .leftJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
       .where(eq(userCollection.userId, userId))
-      .groupBy(sql`coalesce(nullif(${cardPrints.setRarity}, ''), 'Non spécifié')`)
+      .groupBy(cardPrints.setRarity)
       .orderBy(sql`count desc`);
 
     const bySet = await tx
       .select({
-        setName: sql<string>`coalesce(${cardPrints.setName}, 'Non spécifié')`.as("set_name"),
-        count: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as("count"),
+        setName:
+          sql<string>`coalesce(${cardPrints.setName}, ${unspecifiedLabel})`.as(
+            "set_name",
+          ),
+        count:
+          sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as(
+            "count",
+          ),
       })
       .from(userCollection)
       .leftJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
       .where(eq(userCollection.userId, userId))
-      .groupBy(sql`coalesce(${cardPrints.setName}, 'Non spécifié')`)
+      .groupBy(cardPrints.setName)
       .orderBy(sql`count desc`)
       .limit(10);
 
