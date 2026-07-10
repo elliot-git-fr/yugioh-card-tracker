@@ -14,7 +14,7 @@ type Item = {
   quantity: number;
 };
 
-export async function MostValuable({ items }: { items: Item[] }) {
+export async function MostValuable({ items, totalEstimatedValue }: { items: Item[]; totalEstimatedValue: number }) {
   const t = await getTranslations("dashboard.mostValuable");
   const locale = (await getLocale()) as Locale;
 
@@ -22,6 +22,7 @@ export async function MostValuable({ items }: { items: Item[] }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-base">{t("title")}</CardTitle>
+        <p className="text-2xl font-semibold tabular-nums">{formatCurrency(totalEstimatedValue, locale)}</p>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (

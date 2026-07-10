@@ -10,6 +10,7 @@
     "collection": "Collection",
     "settings": "Settings",
     "security": "Security",
+    "collectionProgress": "Progress",
     "toggleTheme": "Toggle theme",
     "logout": "Sign out",
     "expandSidebar": "Expand sidebar",
@@ -161,6 +162,21 @@
       "uniqueCards": "Unique cards",
       "estimatedValue": "Estimated value"
     },
+    "globalProgress": {
+      "percentComplete": "complete",
+      "totalCardsInCatalog": "Existing cards",
+      "uniqueCardsOwned": "Unique cards owned",
+      "totalCopiesOwned": "Copies owned"
+    },
+    "topSets": {
+      "title": "Most advanced sets",
+      "viewAll": "View all",
+      "emptyTitle": "No data yet"
+    },
+    "languageBreakdown": {
+      "title": "Breakdown by language",
+      "other": "Other"
+    },
     "recentAdditions": {
       "title": "Recent additions",
       "emptyTitle": "No recent additions",
@@ -177,11 +193,49 @@
     "byRarity": {
       "title": "Breakdown by rarity"
     },
-    "bySet": {
-      "title": "Breakdown by set"
-    },
     "unspecified": "Unspecified",
     "emptyBreakdown": "No data yet"
+  },
+  "hallOfFame": {
+    "title": "Hall of Fame",
+    "mostExpensive": "Most expensive card",
+    "oldest": "Oldest card",
+    "mostRecent": "Latest acquisition",
+    "mostCompletedSet": "Most completed set",
+    "leastCompletedSet": "Least advanced set",
+    "topRarity": "Most represented rarity",
+    "topLanguage": "Most represented language"
+  },
+  "collectionProgress": {
+    "title": "Collection progress",
+    "description": "Your progress set by set",
+    "searchPlaceholder": "Search for a set...",
+    "reverseOrder": "Reverse order",
+    "emptyTitle": "No sets found",
+    "emptyDescription": "Try a different search",
+    "sort": {
+      "name": "Name",
+      "percent": "Progress",
+      "owned": "Cards owned",
+      "total": "Existing cards"
+    },
+    "table": {
+      "setName": "Set",
+      "owned": "Owned",
+      "percent": "Progress",
+      "pageInfo": "Page {page} of {pageCount} · {total} sets"
+    },
+    "setDetail": {
+      "backToList": "Back to sets",
+      "progressSummary": "{owned} / {total} cards owned · {percent}% complete",
+      "missingCardsTitle": "Missing cards ({count})",
+      "searchPlaceholder": "Search a missing card...",
+      "pageInfo": "Page {page} of {pageCount} · {total} cards",
+      "noMissingCardsTitle": "Set complete!",
+      "noMissingCardsDescription": "You already own every card from this set.",
+      "notFoundTitle": "Set not found",
+      "notFoundDescription": "This set doesn't exist (anymore)."
+    }
   },
   "collection": {
     "title": "Collection",

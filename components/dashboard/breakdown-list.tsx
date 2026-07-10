@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { PieChart } from "lucide-react";
 
-type Item = { label: string; count: number };
+type Item = { label: string; count: number; percent?: number };
 
 export function BreakdownList({
   title,
@@ -29,7 +29,10 @@ export function BreakdownList({
               <li key={item.label} className="space-y-1">
                 <div className="flex items-center justify-between text-sm">
                   <span className="truncate">{item.label}</span>
-                  <span className="tabular-nums text-muted-foreground">{item.count}</span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {item.count}
+                    {item.percent !== undefined ? ` · ${item.percent}%` : ""}
+                  </span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                   <div

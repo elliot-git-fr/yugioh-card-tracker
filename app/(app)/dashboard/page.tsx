@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboardStats } from "@/lib/queries/dashboard";
-import { StatCard } from "@/components/dashboard/stat-card";
+import { getHallOfFame } from "@/lib/queries/hall-of-fame";
+import { getSetProgressPage } from "@/lib/queries/collection-progress";
+import { GlobalProgress } from "@/components/dashboard/global-progress";
+import { HallOfFame } from "@/components/dashboard/hall-of-fame";
 import { RecentAdditions } from "@/components/dashboard/recent-additions";
 import { MostValuable } from "@/components/dashboard/most-valuable";
 import { BreakdownList } from "@/components/dashboard/breakdown-list";
-import { formatCurrency, formatNumber } from "@/lib/format";
-import type { Locale } from "@/i18n/locales";
-import { Layers, Library, Wallet } from "lucide-react";
+import { TopSetsProgress } from "@/components/dashboard/top-sets-progress";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -18,8 +19,19 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const t = await getTranslations("dashboard");
-  const locale = (await getLocale()) as Locale;
-  const stats = await getDashboardStats(user.id, t("unspecified"));
+  const tLanguages = await getTranslations("cardLanguages");
+
+  const [stats, hallOfFame, topSets] = await Promise.all([
+    getDashboardStats(user.id, t("unspecified")),
+    getHallOfFame(user.id),
+    getSetProgressPage(user.id, { sortBy: "percent", sortDir: "desc", page: 1, pageSize: 10 }),
+  ]);
+
+  const languageLabel = (bucket: string) => {
+    if (bucket === "other") return t("languageBreakdown.other");
+    return tLanguages(bucket) || bucket;
+  };
+  const totalLanguageCopies = stats.byLanguage.reduce((sum, l) => sum + l.count, 0);
 
   return (
     <div className="space-y-6">
@@ -28,40 +40,32 @@ export default async function DashboardPage() {
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          label={t("stats.totalCards")}
-          value={formatNumber(stats.totalCards, locale)}
-          icon={Library}
-          accent="primary"
-        />
-        <StatCard
-          label={t("stats.uniqueCards")}
-          value={formatNumber(stats.uniqueCards, locale)}
-          icon={Layers}
-          accent="warning"
-        />
-        <StatCard
-          label={t("stats.estimatedValue")}
-          value={formatCurrency(stats.estimatedValue, locale)}
-          icon={Wallet}
-          accent="success"
-        />
-      </div>
+      <GlobalProgress
+        totalCardsInCatalog={stats.totalCardsInCatalog}
+        uniqueCardsOwned={stats.uniqueCards}
+        totalCopiesOwned={stats.totalCards}
+      />
+
+      <HallOfFame data={hallOfFame} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <RecentAdditions items={stats.recentAdditions} />
-        <MostValuable items={stats.mostValuable} />
+        <MostValuable items={stats.mostValuable} totalEstimatedValue={stats.estimatedValue} />
         <BreakdownList
           title={t("byRarity.title")}
           emptyLabel={t("emptyBreakdown")}
           items={stats.byRarity.map((r) => ({ label: r.rarity, count: r.count }))}
         />
         <BreakdownList
-          title={t("bySet.title")}
+          title={t("languageBreakdown.title")}
           emptyLabel={t("emptyBreakdown")}
-          items={stats.bySet.map((s) => ({ label: s.setName, count: s.count }))}
+          items={stats.byLanguage.map((l) => ({
+            label: languageLabel(l.bucket),
+            count: l.count,
+            percent: totalLanguageCopies > 0 ? Math.round((l.count / totalLanguageCopies) * 100) : 0,
+          }))}
         />
+        <TopSetsProgress items={topSets.rows} />
+        <RecentAdditions items={stats.recentAdditions} />
       </div>
     </div>
   );

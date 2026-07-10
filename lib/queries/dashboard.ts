@@ -3,10 +3,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { withUserRLS } from "@/lib/db/with-rls";
 import { cardPrints, cards, userCollection } from "@/lib/db/schema";
 
-export async function getDashboardStats(
-  userId: string,
-  unspecifiedLabel: string,
-) {
+export async function getDashboardStats(userId: string, unspecifiedLabel: string) {
   return withUserRLS(userId, async (tx) => {
     const [totals] = await tx
       .select({
@@ -16,6 +13,8 @@ export async function getDashboardStats(
       })
       .from(userCollection)
       .where(eq(userCollection.userId, userId));
+
+    const [{ totalCardsInCatalog }] = await tx.select({ totalCardsInCatalog: sql<number>`count(*)::int` }).from(cards);
 
     const recentAdditions = await tx
       .select({
@@ -75,32 +74,35 @@ export async function getDashboardStats(
       .groupBy(cardPrints.setRarity)
       .orderBy(sql`count desc`);
 
-    const bySet = await tx
+    // Bucketed to the 4 groups the language widget cares about — no
+    // parameters involved (only column refs + literal strings), so grouping
+    // by the same case expression used in SELECT is safe (see the ON
+    // CONFLICT/GROUP BY fix history for why that distinction matters here).
+    const languageBucket = sql<string>`case
+      when ${userCollection.language} = 'fr' then 'fr'
+      when ${userCollection.language} = 'en' then 'en'
+      when ${userCollection.language} = 'ja' then 'ja'
+      else 'other'
+    end`;
+    const byLanguage = await tx
       .select({
-        setName:
-          sql<string>`coalesce(${cardPrints.setName}, ${unspecifiedLabel})`.as(
-            "set_name",
-          ),
-        count:
-          sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as(
-            "count",
-          ),
+        bucket: languageBucket.as("bucket"),
+        count: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as("count"),
       })
       .from(userCollection)
-      .leftJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
       .where(eq(userCollection.userId, userId))
-      .groupBy(cardPrints.setName)
-      .orderBy(sql`count desc`)
-      .limit(10);
+      .groupBy(languageBucket)
+      .orderBy(sql`count desc`);
 
     return {
       totalCards: totals?.totalCards ?? 0,
       uniqueCards: totals?.uniqueCards ?? 0,
       estimatedValue: Number(totals?.estimatedValue ?? 0),
+      totalCardsInCatalog,
       recentAdditions,
       mostValuable,
       byRarity,
-      bySet,
+      byLanguage,
     };
   });
 }

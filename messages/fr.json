@@ -10,6 +10,7 @@
     "collection": "Collection",
     "settings": "Paramètres",
     "security": "Sécurité",
+    "collectionProgress": "Progression",
     "toggleTheme": "Changer de thème",
     "logout": "Se déconnecter",
     "expandSidebar": "Ouvrir le menu",
@@ -161,6 +162,21 @@
       "uniqueCards": "Cartes uniques",
       "estimatedValue": "Valeur estimée"
     },
+    "globalProgress": {
+      "percentComplete": "complété",
+      "totalCardsInCatalog": "Cartes existantes",
+      "uniqueCardsOwned": "Cartes uniques possédées",
+      "totalCopiesOwned": "Exemplaires possédés"
+    },
+    "topSets": {
+      "title": "Extensions les plus avancées",
+      "viewAll": "Voir tout",
+      "emptyTitle": "Pas encore de données"
+    },
+    "languageBreakdown": {
+      "title": "Répartition par langue",
+      "other": "Autres"
+    },
     "recentAdditions": {
       "title": "Derniers ajouts",
       "emptyTitle": "Aucun ajout récent",
@@ -177,11 +193,49 @@
     "byRarity": {
       "title": "Répartition par rareté"
     },
-    "bySet": {
-      "title": "Répartition par extension"
-    },
     "unspecified": "Non spécifié",
     "emptyBreakdown": "Pas encore de données"
+  },
+  "hallOfFame": {
+    "title": "Hall of Fame",
+    "mostExpensive": "Carte la plus chère",
+    "oldest": "Carte la plus ancienne",
+    "mostRecent": "Dernière acquisition",
+    "mostCompletedSet": "Extension la plus complétée",
+    "leastCompletedSet": "Extension la moins avancée",
+    "topRarity": "Rareté la plus représentée",
+    "topLanguage": "Langue la plus représentée"
+  },
+  "collectionProgress": {
+    "title": "Progression de la collection",
+    "description": "Votre avancement extension par extension",
+    "searchPlaceholder": "Rechercher une extension...",
+    "reverseOrder": "Inverser l'ordre",
+    "emptyTitle": "Aucune extension trouvée",
+    "emptyDescription": "Essayez une autre recherche",
+    "sort": {
+      "name": "Nom",
+      "percent": "Progression",
+      "owned": "Cartes possédées",
+      "total": "Cartes existantes"
+    },
+    "table": {
+      "setName": "Extension",
+      "owned": "Possédées",
+      "percent": "Progression",
+      "pageInfo": "Page {page} sur {pageCount} · {total} extensions"
+    },
+    "setDetail": {
+      "backToList": "Retour aux extensions",
+      "progressSummary": "{owned} / {total} cartes possédées · {percent}% complété",
+      "missingCardsTitle": "Cartes manquantes ({count})",
+      "searchPlaceholder": "Rechercher une carte manquante...",
+      "pageInfo": "Page {page} sur {pageCount} · {total} cartes",
+      "noMissingCardsTitle": "Extension complète !",
+      "noMissingCardsDescription": "Vous possédez déjà toutes les cartes de cette extension.",
+      "notFoundTitle": "Extension introuvable",
+      "notFoundDescription": "Cette extension n'existe pas ou plus."
+    }
   },
   "collection": {
     "title": "Collection",
