@@ -1,17 +1,23 @@
 "use server";
 
+import { eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { LOCALE_COOKIE_NAME, isLocale } from "@/i18n/locales";
 import { insertAuditLog } from "@/lib/audit";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request";
 import { createClient } from "@/lib/supabase/server";
 import {
-  deleteAccountSchema,
-  forgotPasswordSchema,
-  loginSchema,
-  mfaVerifySchema,
-  registerSchema,
-  resetPasswordSchema,
+  createDeleteAccountSchema,
+  createForgotPasswordSchema,
+  createLoginSchema,
+  createMfaVerifySchema,
+  createRegisterSchema,
+  createResetPasswordSchema,
 } from "@/lib/validations/auth";
 
 export type ActionState = {
@@ -19,13 +25,37 @@ export type ActionState = {
   fieldErrors?: Record<string, string[]>;
 } | null;
 
-// Generic message on purpose: never confirm/deny whether an email is
-// registered (avoids account enumeration).
-const GENERIC_AUTH_ERROR = "E-mail ou mot de passe incorrect.";
-const RATE_LIMIT_ERROR = "Trop de tentatives. Réessayez dans quelques minutes.";
+/**
+ * Stamps the NEXT_LOCALE cookie from the user's saved preference right
+ * after authentication, so the very next request (the redirect target)
+ * already renders in the right language instead of falling back to the
+ * per-request DB lookup in i18n/request.ts.
+ */
+async function syncLocaleCookie(userId: string) {
+  const [profile] = await db
+    .select({ locale: profiles.locale })
+    .from(profiles)
+    .where(eq(profiles.id, userId))
+    .limit(1);
+  if (!isLocale(profile?.locale)) return;
+  const cookieStore = await cookies();
+  cookieStore.set(LOCALE_COOKIE_NAME, profile.locale, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  });
+}
+
+async function rateLimitError() {
+  const t = await getTranslations("errors");
+  return t("rateLimited");
+}
 
 export async function registerAction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = registerSchema.safeParse({
+  const tValidation = await getTranslations("auth.validation");
+  const t = await getTranslations("auth.register");
+
+  const parsed = createRegisterSchema(tValidation).safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
@@ -36,7 +66,7 @@ export async function registerAction(_prevState: ActionState, formData: FormData
 
   const ip = await getClientIp();
   const { success } = await checkRateLimit("register", ip);
-  if (!success) return { error: RATE_LIMIT_ERROR };
+  if (!success) return { error: await rateLimitError() };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -45,7 +75,7 @@ export async function registerAction(_prevState: ActionState, formData: FormData
   });
 
   if (error) {
-    return { error: "Impossible de créer le compte. Réessayez plus tard." };
+    return { error: t("genericError") };
   }
 
   await insertAuditLog(data.user?.id ?? null, "auth.register", { email: parsed.data.email });
@@ -53,7 +83,10 @@ export async function registerAction(_prevState: ActionState, formData: FormData
 }
 
 export async function loginAction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = loginSchema.safeParse({
+  const tValidation = await getTranslations("auth.validation");
+  const t = await getTranslations("auth.login");
+
+  const parsed = createLoginSchema(tValidation).safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
@@ -67,7 +100,7 @@ export async function loginAction(_prevState: ActionState, formData: FormData): 
     checkRateLimit("login", `email:${parsed.data.email}`),
   ]);
   if (!byIp.success || !byEmail.success) {
-    return { error: RATE_LIMIT_ERROR };
+    return { error: await rateLimitError() };
   }
 
   const supabase = await createClient();
@@ -78,7 +111,7 @@ export async function loginAction(_prevState: ActionState, formData: FormData): 
 
   if (error || !data.user) {
     await insertAuditLog(null, "auth.login_failed", { email: parsed.data.email });
-    return { error: GENERIC_AUTH_ERROR };
+    return { error: t("genericError") };
   }
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -97,12 +130,16 @@ export async function loginAction(_prevState: ActionState, formData: FormData): 
     }
   }
 
+  await syncLocaleCookie(data.user.id);
   await insertAuditLog(data.user.id, "auth.login", { email: parsed.data.email });
   redirect("/dashboard");
 }
 
 export async function verifyMfaAction(_prevState: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = mfaVerifySchema.safeParse({
+  const tValidation = await getTranslations("auth.validation");
+  const t = await getTranslations("auth.mfaChallenge");
+
+  const parsed = createMfaVerifySchema(tValidation).safeParse({
     factorId: formData.get("factorId"),
     challengeId: formData.get("challengeId"),
     code: formData.get("code"),
@@ -113,7 +150,7 @@ export async function verifyMfaAction(_prevState: ActionState, formData: FormDat
 
   const ip = await getClientIp();
   const { success } = await checkRateLimit("mfa-verify", ip);
-  if (!success) return { error: RATE_LIMIT_ERROR };
+  if (!success) return { error: await rateLimitError() };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.mfa.verify({
@@ -123,9 +160,10 @@ export async function verifyMfaAction(_prevState: ActionState, formData: FormDat
   });
 
   if (error || !data.user) {
-    return { error: "Code de vérification invalide." };
+    return { error: t("invalidCode") };
   }
 
+  await syncLocaleCookie(data.user.id);
   await insertAuditLog(data.user.id, "auth.login", { via: "mfa" });
   redirect("/dashboard");
 }
@@ -134,14 +172,16 @@ export async function forgotPasswordAction(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const parsed = forgotPasswordSchema.safeParse({ email: formData.get("email") });
+  const tValidation = await getTranslations("auth.validation");
+
+  const parsed = createForgotPasswordSchema(tValidation).safeParse({ email: formData.get("email") });
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
   const ip = await getClientIp();
   const { success } = await checkRateLimit("forgot-password", ip);
-  if (!success) return { error: RATE_LIMIT_ERROR };
+  if (!success) return { error: await rateLimitError() };
 
   const supabase = await createClient();
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -158,7 +198,10 @@ export async function resetPasswordAction(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const parsed = resetPasswordSchema.safeParse({
+  const tValidation = await getTranslations("auth.validation");
+  const t = await getTranslations("auth.resetPassword");
+
+  const parsed = createResetPasswordSchema(tValidation).safeParse({
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
   });
@@ -171,12 +214,12 @@ export async function resetPasswordAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: "Session expirée, redemandez un lien de réinitialisation." };
+    return { error: t("expiredError") };
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    return { error: "Impossible de mettre à jour le mot de passe." };
+    return { error: t("genericError") };
   }
 
   await insertAuditLog(user.id, "auth.password_reset_completed");
@@ -197,7 +240,11 @@ export async function deleteAccountAction(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const parsed = deleteAccountSchema.safeParse({
+  const tValidation = await getTranslations("auth.validation");
+  const t = await getTranslations("settings.security.dangerZone");
+  const tErrors = await getTranslations("errors");
+
+  const parsed = createDeleteAccountSchema(tValidation, t("confirmationWord"), t("confirmationMismatch")).safeParse({
     password: formData.get("password"),
     confirmation: formData.get("confirmation"),
   });
@@ -210,7 +257,7 @@ export async function deleteAccountAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user?.email) {
-    return { error: "Session expirée." };
+    return { error: tErrors("sessionExpired") };
   }
 
   // Re-authenticate before a destructive, irreversible action.
@@ -219,7 +266,7 @@ export async function deleteAccountAction(
     password: parsed.data.password,
   });
   if (reauthError) {
-    return { error: "Mot de passe incorrect." };
+    return { error: t("wrongPassword") };
   }
 
   await insertAuditLog(user.id, "account.deleted", { email: user.email });
@@ -228,7 +275,7 @@ export async function deleteAccountAction(
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {
-    return { error: "Impossible de supprimer le compte. Contactez le support." };
+    return { error: t("genericError") };
   }
 
   redirect("/login?deleted=1");

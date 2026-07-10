@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthCard } from "@/components/auth/auth-card";
 
@@ -8,32 +9,27 @@ export default async function LoginPage({
   searchParams: Promise<{ registered?: string; reset?: string; deleted?: string }>;
 }) {
   const params = await searchParams;
+  const t = await getTranslations("auth.login");
 
   return (
     <AuthCard
-      title="Connexion"
-      description="Accédez à votre collection"
+      title={t("title")}
+      description={t("description")}
       footer={
         <>
-          Pas encore de compte ?{" "}
+          {t("noAccount")}{" "}
           <Link href="/register" className="font-medium text-foreground hover:underline">
-            Créer un compte
+            {t("createAccount")}
           </Link>
         </>
       }
     >
       <div className="space-y-4">
         {params.registered ? (
-          <p className="rounded-md bg-muted p-3 text-sm">
-            Compte créé. Vérifiez votre boîte mail pour confirmer votre adresse.
-          </p>
+          <p className="rounded-md bg-muted p-3 text-sm">{t("registeredMessage")}</p>
         ) : null}
-        {params.reset ? (
-          <p className="rounded-md bg-muted p-3 text-sm">Mot de passe mis à jour, vous pouvez vous connecter.</p>
-        ) : null}
-        {params.deleted ? (
-          <p className="rounded-md bg-muted p-3 text-sm">Compte supprimé.</p>
-        ) : null}
+        {params.reset ? <p className="rounded-md bg-muted p-3 text-sm">{t("resetMessage")}</p> : null}
+        {params.deleted ? <p className="rounded-md bg-muted p-3 text-sm">{t("deletedMessage")}</p> : null}
         <LoginForm />
       </div>
     </AuthCard>

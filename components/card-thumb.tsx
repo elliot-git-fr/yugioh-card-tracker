@@ -6,10 +6,12 @@ export function CardThumb({
   src,
   alt,
   className,
+  sizes = "120px",
 }: {
   src?: string | null;
   alt: string;
   className?: string;
+  sizes?: string;
 }) {
   if (!src) {
     return (
@@ -26,7 +28,7 @@ export function CardThumb({
 
   return (
     <div className={cn("relative aspect-[59/86] overflow-hidden rounded-md bg-muted", className)}>
-      <Image src={src} alt={alt} fill sizes="120px" className="object-cover" />
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
     </div>
   );
 }

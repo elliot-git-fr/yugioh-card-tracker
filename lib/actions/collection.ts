@@ -11,6 +11,7 @@ import {
   addCardToCollectionSchema,
   collectionQuerySchema,
   deleteEntrySchema,
+  updateEntrySchema,
   updateQuantitySchema,
 } from "@/lib/validations/collection";
 
@@ -41,6 +42,7 @@ export async function getCollectionAction(rawQuery: unknown) {
     if (query.rarity) conditions.push(eq(cardPrints.setRarity, query.rarity));
     if (query.type) conditions.push(eq(cards.type, query.type));
     if (query.archetype) conditions.push(eq(cards.archetype, query.archetype));
+    if (query.language) conditions.push(eq(userCollection.language, query.language));
     const where = and(...conditions);
 
     const sortColumn = SORT_COLUMN[query.sortBy];
@@ -91,7 +93,7 @@ export async function getCollectionFilterOptionsAction() {
   const user = await requireUser();
 
   return withUserRLS(user.id, async (tx) => {
-    const [setNames, rarities, types, archetypes] = await Promise.all([
+    const [setNames, rarities, types, archetypes, languages] = await Promise.all([
       tx
         .selectDistinct({ value: cardPrints.setName })
         .from(userCollection)
@@ -116,6 +118,11 @@ export async function getCollectionFilterOptionsAction() {
         .innerJoin(cards, eq(cards.id, userCollection.cardId))
         .where(and(eq(userCollection.userId, user.id), isNotNull(cards.archetype)))
         .orderBy(cards.archetype),
+      tx
+        .selectDistinct({ value: userCollection.language })
+        .from(userCollection)
+        .where(eq(userCollection.userId, user.id))
+        .orderBy(userCollection.language),
     ]);
 
     return {
@@ -123,6 +130,7 @@ export async function getCollectionFilterOptionsAction() {
       rarities: rarities.map((r) => r.value).filter((v): v is string => !!v),
       types: types.map((r) => r.value).filter((v): v is string => !!v),
       archetypes: archetypes.map((r) => r.value).filter((v): v is string => !!v),
+      languages: languages.map((r) => r.value).filter((v): v is string => !!v),
     };
   });
 }
@@ -202,6 +210,31 @@ export async function updateQuantityAction(input: unknown) {
     await tx
       .update(userCollection)
       .set({ quantity: data.quantity, updatedAt: new Date() })
+      .where(and(eq(userCollection.id, data.entryId), eq(userCollection.userId, user.id)));
+  });
+
+  revalidatePath("/collection");
+  revalidatePath("/dashboard");
+  return { success: true as const };
+}
+
+export async function updateEntryAction(input: unknown) {
+  const user = await requireUser();
+  const data = updateEntrySchema.parse(input);
+
+  await withUserRLS(user.id, async (tx) => {
+    await tx
+      .update(userCollection)
+      .set({
+        condition: data.condition,
+        language: data.language,
+        isFirstEdition: data.isFirstEdition,
+        isFoil: data.isFoil,
+        purchasePrice: data.purchasePrice != null ? String(data.purchasePrice) : null,
+        storageLocation: data.storageLocation ?? null,
+        notes: data.notes ?? null,
+        updatedAt: new Date(),
+      })
       .where(and(eq(userCollection.id, data.entryId), eq(userCollection.userId, user.id)));
   });
 

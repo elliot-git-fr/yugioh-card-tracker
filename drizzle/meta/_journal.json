@@ -22,6 +22,27 @@
       "when": 1783620396593,
       "tag": "0002_fix_set_natural_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1783687908730,
+      "tag": "0003_add_locale_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1783688407350,
+      "tag": "0004_add_card_fr_and_link_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1783692534219,
+      "tag": "0005_default_collection_language_fr",
+      "breakpoints": true
     }
   ]
 }

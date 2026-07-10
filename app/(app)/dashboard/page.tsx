@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboardStats } from "@/lib/queries/dashboard";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -6,6 +7,7 @@ import { RecentAdditions } from "@/components/dashboard/recent-additions";
 import { MostValuable } from "@/components/dashboard/most-valuable";
 import { BreakdownList } from "@/components/dashboard/breakdown-list";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/locales";
 import { Layers, Library, Wallet } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -15,30 +17,38 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const stats = await getDashboardStats(user.id);
+  const t = await getTranslations("dashboard");
+  const locale = (await getLocale()) as Locale;
+  const stats = await getDashboardStats(user.id, t("unspecified"));
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Vue d&apos;ensemble de votre collection</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Cartes possédées" value={formatNumber(stats.totalCards)} icon={Library} />
-        <StatCard label="Cartes uniques" value={formatNumber(stats.uniqueCards)} icon={Layers} />
-        <StatCard label="Valeur estimée" value={formatCurrency(stats.estimatedValue)} icon={Wallet} />
+        <StatCard label={t("stats.totalCards")} value={formatNumber(stats.totalCards, locale)} icon={Library} />
+        <StatCard label={t("stats.uniqueCards")} value={formatNumber(stats.uniqueCards, locale)} icon={Layers} />
+        <StatCard
+          label={t("stats.estimatedValue")}
+          value={formatCurrency(stats.estimatedValue, locale)}
+          icon={Wallet}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RecentAdditions items={stats.recentAdditions} />
         <MostValuable items={stats.mostValuable} />
         <BreakdownList
-          title="Répartition par rareté"
+          title={t("byRarity.title")}
+          emptyLabel={t("emptyBreakdown")}
           items={stats.byRarity.map((r) => ({ label: r.rarity, count: r.count }))}
         />
         <BreakdownList
-          title="Répartition par extension"
+          title={t("bySet.title")}
+          emptyLabel={t("emptyBreakdown")}
           items={stats.bySet.map((s) => ({ label: s.setName, count: s.count }))}
         />
       </div>

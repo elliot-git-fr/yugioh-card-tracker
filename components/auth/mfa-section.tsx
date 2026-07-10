@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   cancelMfaEnrollmentAction,
@@ -28,6 +29,8 @@ type Factor = { id: string; status: string };
 
 export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) {
   const router = useRouter();
+  const t = useTranslations("settings.security.mfa");
+  const tButtons = useTranslations("buttons");
   const [pending, startTransition] = useTransition();
   const [enrollment, setEnrollment] = useState<{ factorId: string; qrCode: string } | null>(null);
   const [code, setCode] = useState("");
@@ -68,7 +71,7 @@ export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) 
       setFactor({ id: enrollment.factorId, status: "verified" });
       setEnrollment(null);
       setCode("");
-      toast.success("MFA activé avec succès.");
+      toast.success(t("enrolledSuccess"));
       router.refresh();
     });
   }
@@ -82,7 +85,7 @@ export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) 
         return;
       }
       setFactor(null);
-      toast.success("MFA désactivé.");
+      toast.success(t("disabledSuccess"));
       router.refresh();
     });
   }
@@ -91,23 +94,21 @@ export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) 
     return (
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium">Authentification à deux facteurs activée</p>
-          <p className="text-sm text-muted-foreground">Un code TOTP est requis à chaque connexion.</p>
+          <p className="text-sm font-medium">{t("enabledTitle")}</p>
+          <p className="text-sm text-muted-foreground">{t("enabledDescription")}</p>
         </div>
         <AlertDialog>
           <AlertDialogTrigger render={<Button variant="outline" disabled={pending} />}>
-            Désactiver
+            {t("disable")}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Désactiver le MFA ?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Votre compte sera moins protégé sans la double authentification.
-              </AlertDialogDescription>
+              <AlertDialogTitle>{t("disableConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("disableConfirmDescription")}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Annuler</AlertDialogCancel>
-              <AlertDialogAction onClick={disable}>Désactiver</AlertDialogAction>
+              <AlertDialogCancel>{tButtons("cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={disable}>{t("disable")}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -118,13 +119,11 @@ export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) 
   if (enrollment) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Scannez ce QR code avec votre application d&apos;authentification (Google Authenticator, 1Password, etc.)
-        </p>
+        <p className="text-sm text-muted-foreground">{t("scanInstructions")}</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={enrollment.qrCode} alt="QR code MFA" className="size-40 rounded-md border p-2" />
+        <img src={enrollment.qrCode} alt={t("qrCodeAlt")} className="size-40 rounded-md border p-2" />
         <div className="space-y-2">
-          <Label htmlFor="mfa-code">Code de vérification</Label>
+          <Label htmlFor="mfa-code">{t("verificationCode")}</Label>
           <Input
             id="mfa-code"
             inputMode="numeric"
@@ -137,10 +136,10 @@ export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) 
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <div className="flex gap-2">
           <Button onClick={confirmEnroll} disabled={pending || code.length !== 6}>
-            Confirmer
+            {tButtons("confirm")}
           </Button>
           <Button variant="ghost" onClick={cancelEnroll} disabled={pending}>
-            Annuler
+            {tButtons("cancel")}
           </Button>
         </div>
       </div>
@@ -150,12 +149,12 @@ export function MfaSection({ initialFactor }: { initialFactor: Factor | null }) 
   return (
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-sm font-medium">Authentification à deux facteurs désactivée</p>
-        <p className="text-sm text-muted-foreground">Ajoutez une couche de sécurité supplémentaire.</p>
+        <p className="text-sm font-medium">{t("disabledTitle")}</p>
+        <p className="text-sm text-muted-foreground">{t("disabledDescription")}</p>
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <Button onClick={startEnroll} disabled={pending}>
-        Activer le MFA
+        {t("enable")}
       </Button>
     </div>
   );

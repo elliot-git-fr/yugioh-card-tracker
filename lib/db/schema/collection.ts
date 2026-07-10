@@ -26,7 +26,7 @@ export const userCollection = pgTable(
     }),
     quantity: integer("quantity").notNull().default(1),
     condition: text("condition").notNull().default("near_mint"),
-    language: text("language").notNull().default("en"),
+    language: text("language").notNull().default("fr"),
     isFirstEdition: boolean("is_first_edition").notNull().default(false),
     isFoil: boolean("is_foil").notNull().default(false),
     purchasePrice: numeric("purchase_price", { precision: 10, scale: 2 }),

@@ -1,12 +1,14 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   addCardToCollectionAction,
   deleteEntryAction,
   getCollectionAction,
   getCollectionFilterOptionsAction,
+  updateEntryAction,
   updateQuantityAction,
 } from "@/lib/actions/collection";
 import type { CollectionQuery } from "@/lib/validations/collection";
@@ -36,34 +38,50 @@ function useInvalidateCollection() {
 }
 
 export function useAddCardMutation() {
+  const t = useTranslations("collection.addDialog");
   const invalidate = useInvalidateCollection();
   return useMutation({
     mutationFn: addCardToCollectionAction,
     onSuccess: () => {
       invalidate();
-      toast.success("Carte ajoutée à la collection.");
+      toast.success(t("success"));
     },
-    onError: () => toast.error("Impossible d'ajouter la carte."),
+    onError: () => toast.error(t("error")),
   });
 }
 
 export function useUpdateQuantityMutation() {
+  const t = useTranslations("collection");
   const invalidate = useInvalidateCollection();
   return useMutation({
     mutationFn: updateQuantityAction,
     onSuccess: invalidate,
-    onError: () => toast.error("Impossible de mettre à jour la quantité."),
+    onError: () => toast.error(t("updateQuantityError")),
+  });
+}
+
+export function useUpdateEntryMutation() {
+  const t = useTranslations("collection.editDialog");
+  const invalidate = useInvalidateCollection();
+  return useMutation({
+    mutationFn: updateEntryAction,
+    onSuccess: () => {
+      invalidate();
+      toast.success(t("success"));
+    },
+    onError: () => toast.error(t("error")),
   });
 }
 
 export function useDeleteEntryMutation() {
+  const t = useTranslations("collection.deleteEntry");
   const invalidate = useInvalidateCollection();
   return useMutation({
     mutationFn: deleteEntryAction,
     onSuccess: () => {
       invalidate();
-      toast.success("Carte supprimée.");
+      toast.success(t("success"));
     },
-    onError: () => toast.error("Impossible de supprimer la carte."),
+    onError: () => toast.error(t("error")),
   });
 }

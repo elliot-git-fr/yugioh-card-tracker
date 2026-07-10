@@ -1,7 +1,9 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardThumb } from "@/components/card-thumb";
 import { EmptyState } from "@/components/empty-state";
 import { formatCurrency } from "@/lib/format";
+import type { Locale } from "@/i18n/locales";
 import { Gem } from "lucide-react";
 
 type Item = {
@@ -12,19 +14,18 @@ type Item = {
   quantity: number;
 };
 
-export function MostValuable({ items }: { items: Item[] }) {
+export async function MostValuable({ items }: { items: Item[] }) {
+  const t = await getTranslations("dashboard.mostValuable");
+  const locale = (await getLocale()) as Locale;
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Cartes les plus chères</CardTitle>
+        <CardTitle className="text-base">{t("title")}</CardTitle>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <EmptyState
-            icon={Gem}
-            title="Aucune estimation de valeur"
-            description="Renseignez un prix estimé sur vos cartes"
-          />
+          <EmptyState icon={Gem} title={t("emptyTitle")} description={t("emptyDescription")} />
         ) : (
           <ul className="space-y-3">
             {items.map((item) => (
@@ -32,10 +33,12 @@ export function MostValuable({ items }: { items: Item[] }) {
                 <CardThumb src={item.imageUrlSmall} alt={item.cardName} className="w-10" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{item.cardName}</p>
-                  <p className="text-xs text-muted-foreground">Qté {item.quantity}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("quantity")} {item.quantity}
+                  </p>
                 </div>
                 <p className="text-sm font-medium tabular-nums">
-                  {formatCurrency(Number(item.estimatedPrice ?? 0))}
+                  {formatCurrency(Number(item.estimatedPrice ?? 0), locale)}
                 </p>
               </li>
             ))}

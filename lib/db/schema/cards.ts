@@ -9,6 +9,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const sets = pgTable(
   "sets",
@@ -31,16 +32,32 @@ export const cards = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     ygoprodeckId: integer("ygoprodeck_id").notNull().unique(),
+    // English is the canonical source (`name`/`description`, unchanged
+    // column names to avoid a disruptive rename across ~15 call sites).
+    // French is a best-effort addition — YGOPRODeck only translates
+    // name/desc, and only for ~81% of cards, so both are nullable and the
+    // UI must fall back to English when null (see components/card-name.tsx
+    // and components/card-description.tsx).
     name: text("name").notNull(),
+    nameFr: text("name_fr"),
     type: text("type").notNull(),
     frameType: text("frame_type"),
     description: text("description"),
+    descriptionFr: text("description_fr"),
+    // race/attribute/type are NOT translated by YGOPRODeck at all — they're
+    // a small fixed vocabulary translated via the static dictionary in
+    // lib/i18n/game-labels.ts instead of being duplicated per-card here.
     race: text("race"),
     attribute: text("attribute"),
     archetype: text("archetype"),
     atk: integer("atk"),
     def: integer("def"),
     level: integer("level"),
+    // Link Monsters: `level` is always 0 and meaningless for them — the
+    // real value is linkVal (the Link Rating) + linkMarkers (arrow
+    // directions). Both null for every non-Link card.
+    linkVal: integer("link_val"),
+    linkMarkers: text("link_markers").array(),
     // Served to the UI: mirrored copy in Supabase Storage (falls back to the
     // raw YGOPRODeck URL while the mirror job hasn't caught up yet).
     imageUrl: text("image_url"),
@@ -57,6 +74,12 @@ export const cards = pgTable(
     index("cards_name_idx").on(table.name),
     index("cards_archetype_idx").on(table.archetype),
     index("cards_image_mirrored_at_idx").on(table.imageMirroredAt),
+    // Catalogue search matches on name/name_fr regardless of accents or
+    // case (e.g. "deesse" must match "Déesse"). Uses public.immutable_unaccent
+    // (a wrapper making unaccent() IMMUTABLE, required for index expressions
+    // — see the migration) rather than the bare unaccent() function.
+    index("cards_name_unaccent_idx").on(sql`lower(public.immutable_unaccent(${table.name}))`),
+    index("cards_name_fr_unaccent_idx").on(sql`lower(public.immutable_unaccent(${table.nameFr}))`),
   ],
 );
 

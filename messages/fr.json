@@ -1,0 +1,343 @@
+{
+  "app": {
+    "name": "Yu-Gi-Oh! Tracker",
+    "description": "Gestion de collection Yu-Gi-Oh!"
+  },
+  "nav": {
+    "brand": "Yu-Gi-Oh! Tracker",
+    "dashboard": "Tableau de bord",
+    "catalogue": "Catalogue",
+    "collection": "Collection",
+    "settings": "Paramètres",
+    "security": "Sécurité",
+    "toggleTheme": "Changer de thème",
+    "logout": "Se déconnecter"
+  },
+  "buttons": {
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "save": "Enregistrer",
+    "add": "Ajouter",
+    "back": "Retour",
+    "close": "Fermer",
+    "change": "Changer",
+    "reset": "Réinitialiser"
+  },
+  "errors": {
+    "generic": "Une erreur est survenue. Réessayez plus tard.",
+    "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "sessionExpired": "Session expirée, reconnectez-vous."
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "description": "Accédez à votre collection",
+      "noAccount": "Pas encore de compte ?",
+      "createAccount": "Créer un compte",
+      "registeredMessage": "Compte créé. Vérifiez votre boîte mail pour confirmer votre adresse.",
+      "resetMessage": "Mot de passe mis à jour, vous pouvez vous connecter.",
+      "deletedMessage": "Compte supprimé.",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "forgotPassword": "Mot de passe oublié ?",
+      "submit": "Se connecter",
+      "genericError": "E-mail ou mot de passe incorrect."
+    },
+    "register": {
+      "title": "Créer un compte",
+      "description": "Commencez à suivre votre collection",
+      "hasAccount": "Déjà un compte ?",
+      "login": "Se connecter",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "passwordHint": "12 caractères minimum, avec majuscule, minuscule, chiffre et symbole.",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submit": "Créer mon compte",
+      "genericError": "Impossible de créer le compte. Réessayez plus tard."
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié",
+      "description": "Recevez un lien de réinitialisation par e-mail",
+      "backToLogin": "Retour à la connexion",
+      "email": "E-mail",
+      "submit": "Envoyer le lien de réinitialisation",
+      "successMessage": "Si un compte existe avec cette adresse, un e-mail de réinitialisation vient d'être envoyé."
+    },
+    "resetPassword": {
+      "title": "Nouveau mot de passe",
+      "description": "Choisissez un nouveau mot de passe",
+      "password": "Nouveau mot de passe",
+      "passwordHint": "12 caractères minimum, avec majuscule, minuscule, chiffre et symbole.",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submit": "Mettre à jour le mot de passe",
+      "expiredError": "Session expirée, redemandez un lien de réinitialisation.",
+      "genericError": "Impossible de mettre à jour le mot de passe."
+    },
+    "mfaChallenge": {
+      "title": "Vérification en deux étapes",
+      "description": "Saisissez le code généré par votre application d'authentification",
+      "code": "Code de vérification",
+      "submit": "Vérifier",
+      "invalidCode": "Code de vérification invalide."
+    },
+    "validation": {
+      "passwordMinLength": "Le mot de passe doit contenir au moins 12 caractères",
+      "passwordLowercase": "Le mot de passe doit contenir une minuscule",
+      "passwordUppercase": "Le mot de passe doit contenir une majuscule",
+      "passwordDigit": "Le mot de passe doit contenir un chiffre",
+      "passwordSymbol": "Le mot de passe doit contenir un caractère spécial",
+      "invalidEmail": "Adresse e-mail invalide",
+      "passwordRequired": "Mot de passe requis",
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "invalidCode": "Le code doit contenir 6 chiffres",
+      "passwordRequiredConfirm": "Mot de passe requis pour confirmer"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "description": "Informations de votre compte",
+    "account": {
+      "title": "Compte"
+    },
+    "manageSecurity": "Gérer la sécurité",
+    "language": {
+      "title": "Langue",
+      "description": "Langue d'affichage de l'application",
+      "interfaceLanguage": "Langue de l'interface",
+      "preferredCardLanguage": "Langue de carte préférée",
+      "preferredCardLanguageDescription": "Langue physique proposée par défaut lors de l'ajout d'une carte",
+      "updateSuccess": "Préférence enregistrée.",
+      "updateError": "Impossible d'enregistrer la préférence."
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Gérez l'authentification et la sécurité de votre compte",
+      "mfa": {
+        "title": "Double authentification (MFA)",
+        "description": "Protégez votre compte avec un code à usage unique",
+        "enabledTitle": "Authentification à deux facteurs activée",
+        "enabledDescription": "Un code TOTP est requis à chaque connexion.",
+        "disable": "Désactiver",
+        "disableConfirmTitle": "Désactiver le MFA ?",
+        "disableConfirmDescription": "Votre compte sera moins protégé sans la double authentification.",
+        "disabledSuccess": "MFA désactivé.",
+        "disabledTitle": "Authentification à deux facteurs désactivée",
+        "disabledDescription": "Ajoutez une couche de sécurité supplémentaire.",
+        "enable": "Activer le MFA",
+        "scanInstructions": "Scannez ce QR code avec votre application d'authentification (Google Authenticator, 1Password, etc.)",
+        "qrCodeAlt": "QR code MFA",
+        "verificationCode": "Code de vérification",
+        "enrolledSuccess": "MFA activé avec succès.",
+        "enrollStartError": "Impossible de démarrer l'activation du MFA.",
+        "invalidCode": "Code invalide, réessayez.",
+        "disableError": "Impossible de désactiver le MFA. Reconnectez-vous et réessayez."
+      },
+      "dangerZone": {
+        "title": "Zone de danger",
+        "description": "Cette action est irréversible",
+        "deleteAccount": "Supprimer mon compte",
+        "dialogTitle": "Supprimer votre compte",
+        "dialogDescription": "Toutes vos données (collection, historique) seront définitivement supprimées.",
+        "password": "Mot de passe",
+        "confirmationWord": "SUPPRIMER",
+        "confirmationLabel": "Tapez <b>{word}</b> pour confirmer",
+        "confirmationMismatch": "La confirmation ne correspond pas",
+        "submit": "Supprimer définitivement mon compte",
+        "wrongPassword": "Mot de passe incorrect.",
+        "genericError": "Impossible de supprimer le compte. Contactez le support."
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "description": "Vue d'ensemble de votre collection",
+    "stats": {
+      "totalCards": "Cartes possédées",
+      "uniqueCards": "Cartes uniques",
+      "estimatedValue": "Valeur estimée"
+    },
+    "recentAdditions": {
+      "title": "Derniers ajouts",
+      "emptyTitle": "Aucun ajout récent",
+      "emptyDescription": "Ajoutez des cartes à votre collection",
+      "quantity": "Qté"
+    },
+    "mostValuable": {
+      "title": "Cartes les plus chères",
+      "emptyTitle": "Aucune estimation de valeur",
+      "emptyDescription": "Renseignez un prix estimé sur vos cartes",
+      "quantity": "Qté"
+    },
+    "byRarity": {
+      "title": "Répartition par rareté"
+    },
+    "bySet": {
+      "title": "Répartition par extension"
+    },
+    "unspecified": "Non spécifié",
+    "emptyBreakdown": "Pas encore de données"
+  },
+  "collection": {
+    "title": "Collection",
+    "description": "Toutes vos cartes Yu-Gi-Oh!",
+    "searchPlaceholder": "Rechercher dans ma collection...",
+    "addCard": "Ajouter une carte",
+    "reverseOrder": "Inverser l'ordre",
+    "filters": {
+      "title": "Filtres",
+      "set": "Extension",
+      "rarity": "Rareté",
+      "type": "Type",
+      "archetype": "Archétype",
+      "language": "Langue",
+      "all": "Tous"
+    },
+    "sort": {
+      "createdAt": "Date d'ajout",
+      "name": "Nom",
+      "price": "Prix estimé",
+      "rarity": "Rareté"
+    },
+    "table": {
+      "card": "Carte",
+      "print": "Extension / Rareté",
+      "details": "Détails",
+      "quantity": "Quantité",
+      "value": "Valeur",
+      "unknown": "—",
+      "pageInfo": "Page {page} sur {pageCount} · {total, plural, one {# carte} other {# cartes}}",
+      "emptyTitle": "Aucune carte trouvée",
+      "emptyDescription": "Ajustez vos filtres ou ajoutez une nouvelle carte"
+    },
+    "badges": {
+      "firstEdition": "1re éd.",
+      "foil": "Foil"
+    },
+    "deleteEntry": {
+      "title": "Supprimer {cardName} ?",
+      "description": "Cette carte sera retirée de votre collection.",
+      "success": "Carte supprimée.",
+      "error": "Impossible de supprimer la carte."
+    },
+    "addDialog": {
+      "title": "Ajouter une carte",
+      "searchPlaceholder": "Rechercher une carte par nom...",
+      "searching": "Recherche...",
+      "noResults": "Aucun résultat",
+      "typeToSearch": "Tapez au moins 2 caractères",
+      "print": "Édition",
+      "quantity": "Quantité",
+      "purchasePrice": "Prix d'achat (€)",
+      "condition": "État",
+      "language": "Langue",
+      "storageLocation": "Emplacement de stockage",
+      "storageLocationPlaceholder": "Classeur 1, page 3...",
+      "firstEdition": "Première édition",
+      "foil": "Foil",
+      "submit": "Ajouter à la collection",
+      "success": "Carte ajoutée à la collection.",
+      "error": "Impossible d'ajouter la carte."
+    },
+    "updateQuantityError": "Impossible de mettre à jour la quantité.",
+    "editDialog": {
+      "title": "Modifier l'exemplaire",
+      "edit": "Modifier",
+      "success": "Exemplaire mis à jour.",
+      "error": "Impossible de mettre à jour l'exemplaire."
+    }
+  },
+  "catalogue": {
+    "title": "Catalogue",
+    "description": "Explorez toutes les cartes disponibles",
+    "searchPlaceholder": "Rechercher une carte par nom...",
+    "reverseOrder": "Inverser l'ordre",
+    "resetFilters": "Réinitialiser les filtres",
+    "viewGrid": "Vue grille",
+    "viewList": "Vue liste",
+    "quickAdd": "Ajouter",
+    "owned": "Possédée",
+    "ownedQuantity": "× {quantity}",
+    "fields": {
+      "type": "Type",
+      "attribute": "Attribut",
+      "race": "Race",
+      "archetype": "Archétype",
+      "level": "Niveau",
+      "rank": "Rang",
+      "linkRating": "Link",
+      "atk": "ATK",
+      "def": "DEF"
+    },
+    "filters": {
+      "title": "Filtres",
+      "search": "Nom",
+      "type": "Type de carte",
+      "frameType": "Frame type",
+      "attribute": "Attribut",
+      "race": "Race / type de monstre",
+      "archetype": "Archétype",
+      "level": "Niveau",
+      "atkMin": "ATK min.",
+      "atkMax": "ATK max.",
+      "defMin": "DEF min.",
+      "defMax": "DEF max.",
+      "set": "Extension",
+      "rarity": "Rareté",
+      "owned": "Possession",
+      "ownedAll": "Toutes",
+      "ownedOwned": "Possédées",
+      "ownedMissing": "Non possédées",
+      "all": "Tous"
+    },
+    "sort": {
+      "name": "Nom A-Z",
+      "nameDesc": "Nom Z-A",
+      "releaseDate": "Date de sortie",
+      "atk": "ATK",
+      "recentlyAdded": "Récemment ajoutées"
+    },
+    "table": {
+      "card": "Carte",
+      "emptyTitle": "Aucune carte trouvée",
+      "emptyDescription": "Ajustez vos filtres de recherche",
+      "pageInfo": "Page {page} sur {pageCount} · {total, plural, one {# carte} other {# cartes}}"
+    }
+  },
+  "cardDetail": {
+    "backToCatalogue": "Retour au catalogue",
+    "prints": {
+      "title": "Impressions",
+      "set": "Extension",
+      "rarity": "Rareté",
+      "price": "Prix",
+      "date": "Date"
+    },
+    "ownedQuantity": "{quantity, plural, =0 {Aucun exemplaire possédé} one {# exemplaire possédé} other {# exemplaires possédés}}",
+    "addToCollection": "Ajouter à la collection",
+    "addToWishlist": "Ajouter à la wishlist",
+    "comingSoon": "Bientôt disponible",
+    "notFoundTitle": "Carte introuvable",
+    "notFoundDescription": "Cette carte n'existe pas ou plus dans le catalogue."
+  },
+  "cardConditions": {
+    "mint": "Mint",
+    "near_mint": "Near Mint",
+    "excellent": "Excellent",
+    "good": "Good",
+    "light_played": "Light Played",
+    "played": "Played",
+    "poor": "Poor"
+  },
+  "cardLanguages": {
+    "en": "Anglais",
+    "fr": "Français",
+    "de": "Allemand",
+    "it": "Italien",
+    "es": "Espagnol",
+    "pt": "Portugais",
+    "ja": "Japonais",
+    "ko": "Coréen",
+    "other": "Autre"
+  }
+}

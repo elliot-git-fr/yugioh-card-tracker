@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { SlidersHorizontal, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -10,12 +11,7 @@ import { FilterControls, type Filters } from "./filter-controls";
 import { AddCardDialog } from "./add-card-dialog";
 import type { CollectionQuery } from "@/lib/validations/collection";
 
-const SORT_OPTIONS: { value: CollectionQuery["sortBy"]; label: string }[] = [
-  { value: "createdAt", label: "Date d'ajout" },
-  { value: "name", label: "Nom" },
-  { value: "price", label: "Prix estimé" },
-  { value: "rarity", label: "Rareté" },
-];
+const SORT_OPTION_VALUES: CollectionQuery["sortBy"][] = ["createdAt", "name", "price", "rarity"];
 
 export function CollectionToolbar({
   search,
@@ -25,6 +21,7 @@ export function CollectionToolbar({
   sortBy,
   sortDir,
   onSortChange,
+  defaultLanguage,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
@@ -33,7 +30,9 @@ export function CollectionToolbar({
   sortBy: CollectionQuery["sortBy"];
   sortDir: CollectionQuery["sortDir"];
   onSortChange: (sortBy: CollectionQuery["sortBy"], sortDir: CollectionQuery["sortDir"]) => void;
+  defaultLanguage: string;
 }) {
+  const t = useTranslations("collection");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
@@ -43,7 +42,7 @@ export function CollectionToolbar({
         <div className="relative max-w-sm flex-1">
           <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Rechercher dans ma collection..."
+            placeholder={t("searchPlaceholder")}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             className="pl-8"
@@ -65,7 +64,7 @@ export function CollectionToolbar({
           </SheetTrigger>
           <SheetContent side="bottom">
             <SheetHeader>
-              <SheetTitle>Filtres</SheetTitle>
+              <SheetTitle>{t("filters.title")}</SheetTitle>
             </SheetHeader>
             <div className="p-4">
               <FilterControls filters={filters} onChange={onFiltersChange} />
@@ -83,9 +82,9 @@ export function CollectionToolbar({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {SORT_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
+            {SORT_OPTION_VALUES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {t(`sort.${value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -94,11 +93,11 @@ export function CollectionToolbar({
           variant="outline"
           size="icon"
           onClick={() => onSortChange(sortBy, sortDir === "asc" ? "desc" : "asc")}
-          aria-label="Inverser l'ordre"
+          aria-label={t("reverseOrder")}
         >
           {sortDir === "asc" ? "↑" : "↓"}
         </Button>
-        <AddCardDialog />
+        <AddCardDialog defaultLanguage={defaultLanguage} />
       </div>
     </div>
   );

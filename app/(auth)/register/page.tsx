@@ -1,17 +1,20 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { RegisterForm } from "@/components/auth/register-form";
 import { AuthCard } from "@/components/auth/auth-card";
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const t = await getTranslations("auth.register");
+
   return (
     <AuthCard
-      title="Créer un compte"
-      description="Commencez à suivre votre collection"
+      title={t("title")}
+      description={t("description")}
       footer={
         <>
-          Déjà un compte ?{" "}
+          {t("hasAccount")}{" "}
           <Link href="/login" className="font-medium text-foreground hover:underline">
-            Se connecter
+            {t("login")}
           </Link>
         </>
       }

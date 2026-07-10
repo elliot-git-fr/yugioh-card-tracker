@@ -10,7 +10,7 @@ import type { CollectionQuery } from "@/lib/validations/collection";
 
 const PAGE_SIZE = 25;
 
-export function CollectionView() {
+export function CollectionView({ defaultLanguage }: { defaultLanguage: string }) {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Filters>({});
   const [sortBy, setSortBy] = useState<CollectionQuery["sortBy"]>("createdAt");
@@ -24,6 +24,7 @@ export function CollectionView() {
     rarity: filters.rarity,
     type: filters.type,
     archetype: filters.archetype,
+    language: filters.language,
     sortBy,
     sortDir,
     page,
@@ -58,6 +59,7 @@ export function CollectionView() {
         sortBy={sortBy}
         sortDir={sortDir}
         onSortChange={updateSort}
+        defaultLanguage={defaultLanguage}
       />
       <div className={isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
         <CollectionTable

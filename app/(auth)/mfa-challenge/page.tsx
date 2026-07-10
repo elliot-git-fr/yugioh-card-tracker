@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/auth-card";
 import { MfaChallengeForm } from "@/components/auth/mfa-challenge-form";
 
@@ -12,11 +13,10 @@ export default async function MfaChallengePage({
     redirect("/login");
   }
 
+  const t = await getTranslations("auth.mfaChallenge");
+
   return (
-    <AuthCard
-      title="Vérification en deux étapes"
-      description="Saisissez le code généré par votre application d'authentification"
-    >
+    <AuthCard title={t("title")} description={t("description")}>
       <MfaChallengeForm factorId={params.factorId} challengeId={params.challengeId} />
     </AuthCard>
   );

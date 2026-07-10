@@ -1,15 +1,18 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { AuthCard } from "@/components/auth/auth-card";
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const t = await getTranslations("auth.forgotPassword");
+
   return (
     <AuthCard
-      title="Mot de passe oublié"
-      description="Recevez un lien de réinitialisation par e-mail"
+      title={t("title")}
+      description={t("description")}
       footer={
         <Link href="/login" className="font-medium text-foreground hover:underline">
-          Retour à la connexion
+          {t("backToLogin")}
         </Link>
       }
     >

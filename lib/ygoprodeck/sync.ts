@@ -2,7 +2,7 @@ import "server-only";
 import { eq, sql as rawSql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cardPrints, cards, sets, syncState } from "@/lib/db/schema";
-import { fetchAllCards, fetchAllSets, fetchDbVersion } from "./client";
+import { fetchAllCards, fetchAllCardsFr, fetchAllSets, fetchDbVersion } from "./client";
 
 const SOURCE = "ygoprodeck";
 const CHUNK_SIZE = 500;
@@ -46,7 +46,16 @@ export async function needsSync(): Promise<{ needed: boolean; remoteVersion: str
  * download 10k+ images before returning.
  */
 export async function syncCardDatabase(remoteVersion: string) {
-  const [ygoSets, ygoCards] = await Promise.all([fetchAllSets(), fetchAllCards()]);
+  const [ygoSets, ygoCards, ygoCardsFr] = await Promise.all([
+    fetchAllSets(),
+    fetchAllCards(),
+    fetchAllCardsFr(),
+  ]);
+
+  // ~81% coverage at last check — cards absent here have no French
+  // translation and keep nameFr/descriptionFr as NULL (UI falls back to
+  // English, see components/card-name.tsx and components/card-description.tsx).
+  const frById = new Map(ygoCardsFr.map((c) => [c.id, c]));
 
   const setReleaseDateByName = new Map<string, Date | null>();
   for (const s of ygoSets) {
@@ -90,18 +99,23 @@ export async function syncCardDatabase(remoteVersion: string) {
       .values(
         batch.map((c) => {
           const image = c.card_images?.[0];
+          const fr = frById.get(c.id);
           return {
             ygoprodeckId: c.id,
             name: c.name,
+            nameFr: fr?.name ?? null,
             type: c.type,
             frameType: c.frameType ?? null,
             description: c.desc ?? null,
+            descriptionFr: fr?.desc ?? null,
             race: c.race ?? null,
             attribute: c.attribute ?? null,
             archetype: c.archetype ?? null,
             atk: c.atk ?? null,
             def: c.def ?? null,
             level: c.level ?? null,
+            linkVal: c.linkval ?? null,
+            linkMarkers: c.linkmarkers ?? null,
             ygoprodeckImageUrl: image?.image_url ?? null,
             ygoprodeckImageUrlSmall: image?.image_url_small ?? null,
             rawData: c,
@@ -113,15 +127,19 @@ export async function syncCardDatabase(remoteVersion: string) {
         target: cards.ygoprodeckId,
         set: {
           name: rawSql`excluded.name`,
+          nameFr: rawSql`excluded.name_fr`,
           type: rawSql`excluded.type`,
           frameType: rawSql`excluded.frame_type`,
           description: rawSql`excluded.description`,
+          descriptionFr: rawSql`excluded.description_fr`,
           race: rawSql`excluded.race`,
           attribute: rawSql`excluded.attribute`,
           archetype: rawSql`excluded.archetype`,
           atk: rawSql`excluded.atk`,
           def: rawSql`excluded.def`,
           level: rawSql`excluded.level`,
+          linkVal: rawSql`excluded.link_val`,
+          linkMarkers: rawSql`excluded.link_markers`,
           // NOTE: ygoprodeck_image_url(_small) intentionally NOT overwritten
           // here — if the source image moves, we keep serving the last
           // mirrored copy until the mirror job explicitly refreshes it.

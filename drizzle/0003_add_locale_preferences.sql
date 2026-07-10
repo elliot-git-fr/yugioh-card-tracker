@@ -1,0 +1,2 @@
+ALTER TABLE "profiles" ADD COLUMN IF NOT EXISTS "locale" text DEFAULT 'fr' NOT NULL;--> statement-breakpoint
+ALTER TABLE "profiles" ADD COLUMN IF NOT EXISTS "preferred_card_language" text DEFAULT 'fr' NOT NULL;

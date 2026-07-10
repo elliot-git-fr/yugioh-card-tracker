@@ -1,54 +1,77 @@
 import { z } from "zod";
 
+/** Translator shape expected from `getTranslations("auth.validation")`. */
+type ValidationT = (key: string) => string;
+
 // 12+ chars, at least one lowercase, one uppercase, one digit, one symbol.
-export const passwordSchema = z
-  .string()
-  .min(12, "Le mot de passe doit contenir au moins 12 caractères")
-  .max(128)
-  .regex(/[a-z]/, "Le mot de passe doit contenir une minuscule")
-  .regex(/[A-Z]/, "Le mot de passe doit contenir une majuscule")
-  .regex(/[0-9]/, "Le mot de passe doit contenir un chiffre")
-  .regex(/[^a-zA-Z0-9]/, "Le mot de passe doit contenir un caractère spécial");
+export function createPasswordSchema(t: ValidationT) {
+  return z
+    .string()
+    .min(12, t("passwordMinLength"))
+    .max(128)
+    .regex(/[a-z]/, t("passwordLowercase"))
+    .regex(/[A-Z]/, t("passwordUppercase"))
+    .regex(/[0-9]/, t("passwordDigit"))
+    .regex(/[^a-zA-Z0-9]/, t("passwordSymbol"));
+}
 
-export const emailSchema = z.string().trim().toLowerCase().email("Adresse e-mail invalide");
+export function createEmailSchema(t: ValidationT) {
+  return z.string().trim().toLowerCase().email(t("invalidEmail"));
+}
 
-export const registerSchema = z
-  .object({
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Les mots de passe ne correspondent pas",
-    path: ["confirmPassword"],
+export function createRegisterSchema(t: ValidationT) {
+  return z
+    .object({
+      email: createEmailSchema(t),
+      password: createPasswordSchema(t),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("passwordMismatch"),
+      path: ["confirmPassword"],
+    });
+}
+
+export function createLoginSchema(t: ValidationT) {
+  return z.object({
+    email: createEmailSchema(t),
+    password: z.string().min(1, t("passwordRequired")),
   });
+}
 
-export const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1, "Mot de passe requis"),
-});
-
-export const forgotPasswordSchema = z.object({
-  email: emailSchema,
-});
-
-export const resetPasswordSchema = z
-  .object({
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Les mots de passe ne correspondent pas",
-    path: ["confirmPassword"],
+export function createForgotPasswordSchema(t: ValidationT) {
+  return z.object({
+    email: createEmailSchema(t),
   });
+}
 
-export const mfaVerifySchema = z.object({
-  factorId: z.string().min(1),
-  challengeId: z.string().min(1),
-  code: z.string().length(6, "Le code doit contenir 6 chiffres").regex(/^\d{6}$/),
-});
+export function createResetPasswordSchema(t: ValidationT) {
+  return z
+    .object({
+      password: createPasswordSchema(t),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("passwordMismatch"),
+      path: ["confirmPassword"],
+    });
+}
 
-export const deleteAccountSchema = z.object({
-  password: z.string().min(1, "Mot de passe requis pour confirmer"),
-  confirmation: z.literal("SUPPRIMER"),
-});
+export function createMfaVerifySchema(t: ValidationT) {
+  return z.object({
+    factorId: z.string().min(1),
+    challengeId: z.string().min(1),
+    code: z.string().length(6, t("invalidCode")).regex(/^\d{6}$/),
+  });
+}
+
+export function createDeleteAccountSchema(
+  t: ValidationT,
+  confirmationWord: string,
+  confirmationMismatch: string,
+) {
+  return z.object({
+    password: z.string().min(1, t("passwordRequiredConfirm")),
+    confirmation: z.literal(confirmationWord, confirmationMismatch),
+  });
+}

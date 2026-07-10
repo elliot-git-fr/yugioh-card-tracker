@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardThumb } from "@/components/card-thumb";
 import { EmptyState } from "@/components/empty-state";
@@ -11,17 +12,19 @@ type Item = {
   createdAt: Date;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+export async function RecentAdditions({ items }: { items: Item[] }) {
+  const t = await getTranslations("dashboard.recentAdditions");
+  const locale = await getLocale();
+  const dateFormatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
 
-export function RecentAdditions({ items }: { items: Item[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Derniers ajouts</CardTitle>
+        <CardTitle className="text-base">{t("title")}</CardTitle>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <EmptyState icon={Clock} title="Aucun ajout récent" description="Ajoutez des cartes à votre collection" />
+          <EmptyState icon={Clock} title={t("emptyTitle")} description={t("emptyDescription")} />
         ) : (
           <ul className="space-y-3">
             {items.map((item) => (
@@ -30,7 +33,7 @@ export function RecentAdditions({ items }: { items: Item[] }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{item.cardName}</p>
                   <p className="text-xs text-muted-foreground">
-                    Qté {item.quantity} · {dateFormatter.format(item.createdAt)}
+                    {t("quantity")} {item.quantity} · {dateFormatter.format(item.createdAt)}
                   </p>
                 </div>
               </li>

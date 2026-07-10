@@ -4,7 +4,15 @@ import { PieChart } from "lucide-react";
 
 type Item = { label: string; count: number };
 
-export function BreakdownList({ title, items }: { title: string; items: Item[] }) {
+export function BreakdownList({
+  title,
+  items,
+  emptyLabel,
+}: {
+  title: string;
+  items: Item[];
+  emptyLabel: string;
+}) {
   const max = Math.max(...items.map((i) => i.count), 1);
 
   return (
@@ -14,7 +22,7 @@ export function BreakdownList({ title, items }: { title: string; items: Item[] }
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <EmptyState icon={PieChart} title="Pas encore de données" />
+          <EmptyState icon={PieChart} title={emptyLabel} />
         ) : (
           <ul className="space-y-2.5">
             {items.map((item) => (

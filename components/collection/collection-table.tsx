@@ -1,6 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -13,7 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Library, ChevronLeft, ChevronRight } from "lucide-react";
-import { collectionColumns, type CollectionRow } from "./columns";
+import { getCollectionColumns, type CollectionRow } from "./columns";
+import type { Locale } from "@/i18n/locales";
 
 export function CollectionTable({
   rows,
@@ -30,9 +33,20 @@ export function CollectionTable({
   total: number;
   onPageChange: (page: number) => void;
 }) {
+  const t = useTranslations("collection");
+  const tConditions = useTranslations("cardConditions");
+  const tLanguages = useTranslations("cardLanguages");
+  const locale = useLocale() as Locale;
+
+  const columns = useMemo(
+    () => getCollectionColumns({ t, tConditions, tLanguages, locale }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
+
   const table = useReactTable({
     data: rows,
-    columns: collectionColumns,
+    columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -49,13 +63,7 @@ export function CollectionTable({
   }
 
   if (rows.length === 0) {
-    return (
-      <EmptyState
-        icon={Library}
-        title="Aucune carte trouvée"
-        description="Ajustez vos filtres ou ajoutez une nouvelle carte"
-      />
-    );
+    return <EmptyState icon={Library} title={t("table.emptyTitle")} description={t("table.emptyDescription")} />;
   }
 
   return (
@@ -86,9 +94,7 @@ export function CollectionTable({
       </div>
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          Page {page} sur {pageCount} · {total} carte{total > 1 ? "s" : ""}
-        </span>
+        <span>{t("table.pageInfo", { page, pageCount, total })}</span>
         <div className="flex gap-2">
           <Button variant="outline" size="icon-sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
             <ChevronLeft className="size-4" />
