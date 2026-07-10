@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { CardThumb } from "@/components/card-thumb";
@@ -11,6 +12,7 @@ import type { Locale } from "@/i18n/locales";
 
 export type CollectionRow = {
   id: string;
+  cardId: string;
   quantity: number;
   condition: string;
   language: string;
@@ -49,7 +51,7 @@ export function getCollectionColumns({
       id: "card",
       header: t("table.card"),
       cell: ({ row }) => (
-        <div className="flex items-center gap-3">
+        <Link href={`/catalogue/${row.original.cardId}`} className="flex items-center gap-3">
           <CardThumb src={row.original.imageUrlSmall} alt={row.original.cardName} className="w-10" />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{row.original.cardName}</p>
@@ -58,7 +60,7 @@ export function getCollectionColumns({
               {row.original.archetype ? ` · ${row.original.archetype}` : ""}
             </p>
           </div>
-        </div>
+        </Link>
       ),
     },
     {

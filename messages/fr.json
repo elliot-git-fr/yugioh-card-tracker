@@ -11,7 +11,10 @@
     "settings": "Paramètres",
     "security": "Sécurité",
     "toggleTheme": "Changer de thème",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "expandSidebar": "Ouvrir le menu",
+    "collapseSidebar": "Réduire le menu",
+    "mainNavigation": "Navigation principale"
   },
   "buttons": {
     "cancel": "Annuler",
@@ -113,6 +116,7 @@
     "security": {
       "title": "Sécurité",
       "description": "Gérez l'authentification et la sécurité de votre compte",
+      "backToSettings": "Retour aux paramètres",
       "mfa": {
         "title": "Double authentification (MFA)",
         "description": "Protégez votre compte avec un code à usage unique",
@@ -161,6 +165,7 @@
       "title": "Derniers ajouts",
       "emptyTitle": "Aucun ajout récent",
       "emptyDescription": "Ajoutez des cartes à votre collection",
+      "emptyAction": "Parcourir le catalogue",
       "quantity": "Qté"
     },
     "mostValuable": {
@@ -258,6 +263,7 @@
     "quickAdd": "Ajouter",
     "owned": "Possédée",
     "ownedQuantity": "× {quantity}",
+    "resultCount": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
     "fields": {
       "type": "Type",
       "attribute": "Attribut",

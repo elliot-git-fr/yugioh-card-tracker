@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Library, ChevronLeft, ChevronRight } from "lucide-react";
 import { getCollectionColumns, type CollectionRow } from "./columns";
+import { scrollToTop } from "@/lib/scroll-to-top";
 import type { Locale } from "@/i18n/locales";
 
 export function CollectionTable({
@@ -96,14 +97,25 @@ export function CollectionTable({
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{t("table.pageInfo", { page, pageCount, total })}</span>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon-sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={page <= 1}
+            onClick={() => {
+              onPageChange(page - 1);
+              scrollToTop();
+            }}
+          >
             <ChevronLeft className="size-4" />
           </Button>
           <Button
             variant="outline"
             size="icon-sm"
             disabled={page >= pageCount}
-            onClick={() => onPageChange(page + 1)}
+            onClick={() => {
+              onPageChange(page + 1);
+              scrollToTop();
+            }}
           >
             <ChevronRight className="size-4" />
           </Button>

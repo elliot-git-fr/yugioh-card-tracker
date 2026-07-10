@@ -29,16 +29,27 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label={t("stats.totalCards")} value={formatNumber(stats.totalCards, locale)} icon={Library} />
-        <StatCard label={t("stats.uniqueCards")} value={formatNumber(stats.uniqueCards, locale)} icon={Layers} />
+        <StatCard
+          label={t("stats.totalCards")}
+          value={formatNumber(stats.totalCards, locale)}
+          icon={Library}
+          accent="primary"
+        />
+        <StatCard
+          label={t("stats.uniqueCards")}
+          value={formatNumber(stats.uniqueCards, locale)}
+          icon={Layers}
+          accent="warning"
+        />
         <StatCard
           label={t("stats.estimatedValue")}
           value={formatCurrency(stats.estimatedValue, locale)}
           icon={Wallet}
+          accent="success"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <RecentAdditions items={stats.recentAdditions} />
         <MostValuable items={stats.mostValuable} />
         <BreakdownList

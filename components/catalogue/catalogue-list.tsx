@@ -76,6 +76,12 @@ export function CatalogueListView({
                 <TableCell className="text-sm text-muted-foreground">
                   <p>{translateGameLabel("type", card.type, locale)}</p>
                   {card.attribute ? <p>{translateGameLabel("attribute", card.attribute, locale)}</p> : null}
+                  {levelKind ? (
+                    <p>
+                      {levelKind === "link" ? t("fields.linkRating") : t(`fields.${levelKind}`)}{" "}
+                      {levelKind === "link" ? card.linkVal : card.level}
+                    </p>
+                  ) : null}
                 </TableCell>
                 <TableCell className="text-sm tabular-nums">
                   {levelKind ? (
@@ -88,7 +94,7 @@ export function CatalogueListView({
                 </TableCell>
                 <TableCell>
                   {card.ownedQuantity > 0 ? (
-                    <Badge variant="secondary">{t("ownedQuantity", { quantity: card.ownedQuantity })}</Badge>
+                    <Badge variant="success">{t("ownedQuantity", { quantity: card.ownedQuantity })}</Badge>
                   ) : null}
                 </TableCell>
                 <TableCell>

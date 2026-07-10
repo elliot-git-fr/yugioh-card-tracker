@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalogueQuery } from "@/hooks/use-catalogue";
 import { useAddCardMutation } from "@/hooks/use-collection";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { scrollToTop } from "@/lib/scroll-to-top";
 import { CatalogueToolbar } from "./toolbar";
 import { CatalogueGrid } from "./catalogue-grid";
 import { CatalogueListView } from "./catalogue-list";
@@ -146,6 +147,7 @@ export function CatalogueView({ defaultLanguage }: { defaultLanguage: string }) 
         onViewChange={(v) => update({ view: v })}
         onReset={() => update({ filters: DEFAULT_FILTERS, page: 1 })}
         hasActiveFilters={hasActiveFilters}
+        resultCount={data?.total ?? 0}
       />
 
       <div className={isPlaceholderData ? "opacity-60 transition-opacity" : undefined}>
@@ -172,14 +174,25 @@ export function CatalogueView({ defaultLanguage }: { defaultLanguage: string }) 
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>{t("table.pageInfo", { page, pageCount, total: data.total })}</span>
           <div className="flex gap-2">
-            <Button variant="outline" size="icon-sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={page <= 1}
+              onClick={() => {
+                update({ page: page - 1 });
+                scrollToTop();
+              }}
+            >
               <ChevronLeft className="size-4" />
             </Button>
             <Button
               variant="outline"
               size="icon-sm"
               disabled={page >= pageCount}
-              onClick={() => update({ page: page + 1 })}
+              onClick={() => {
+                update({ page: page + 1 });
+                scrollToTop();
+              }}
             >
               <ChevronRight className="size-4" />
             </Button>

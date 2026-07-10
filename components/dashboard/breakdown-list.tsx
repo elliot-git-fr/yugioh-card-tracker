@@ -33,7 +33,7 @@ export function BreakdownList({
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-foreground/70"
+                    className="h-full rounded-full bg-primary"
                     style={{ width: `${(item.count / max) * 100}%` }}
                   />
                 </div>

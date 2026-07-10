@@ -33,7 +33,7 @@ export function CardTile({ card, onQuickAdd }: { card: CatalogueCard; onQuickAdd
   const levelKind = getMonsterLevelKind(card.type);
 
   return (
-    <div className="group relative overflow-hidden rounded-lg border bg-card transition-colors hover:border-foreground/20">
+    <div className="group relative overflow-hidden rounded-lg border bg-card transition-all hover:border-primary/40 hover:shadow-sm">
       <Link href={`/catalogue/${card.id}`} className="block">
         <CardThumb
           src={card.imageUrlSmall}
@@ -43,7 +43,7 @@ export function CardTile({ card, onQuickAdd }: { card: CatalogueCard; onQuickAdd
         />
       </Link>
       {card.ownedQuantity > 0 ? (
-        <Badge className="absolute top-2 left-2 bg-emerald-600 text-white hover:bg-emerald-600">
+        <Badge variant="success" className="absolute top-2 left-2 bg-background/90">
           {t("ownedQuantity", { quantity: card.ownedQuantity })}
         </Badge>
       ) : null}

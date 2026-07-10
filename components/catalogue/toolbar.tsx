@@ -24,6 +24,7 @@ export function CatalogueToolbar({
   onViewChange,
   onReset,
   hasActiveFilters,
+  resultCount,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
@@ -36,6 +37,7 @@ export function CatalogueToolbar({
   onViewChange: (view: "grid" | "list") => void;
   onReset: () => void;
   hasActiveFilters: boolean;
+  resultCount: number;
 }) {
   const t = useTranslations("catalogue");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -43,14 +45,19 @@ export function CatalogueToolbar({
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-sm flex-1">
-          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t("searchPlaceholder")}
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-8"
-          />
+        <div className="flex flex-1 items-center gap-3">
+          <div className="relative max-w-sm flex-1">
+            <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder={t("searchPlaceholder")}
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="pl-8"
+            />
+          </div>
+          <span className="hidden shrink-0 text-sm text-muted-foreground sm:inline">
+            {t("resultCount", { count: resultCount })}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">

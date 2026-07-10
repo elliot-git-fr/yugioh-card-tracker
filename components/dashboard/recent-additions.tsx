@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardThumb } from "@/components/card-thumb";
 import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import { Clock } from "lucide-react";
 
 type Item = {
@@ -24,7 +26,16 @@ export async function RecentAdditions({ items }: { items: Item[] }) {
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <EmptyState icon={Clock} title={t("emptyTitle")} description={t("emptyDescription")} />
+          <EmptyState
+            icon={Clock}
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+            action={
+              <Button variant="outline" size="sm" render={<Link href="/catalogue" />}>
+                {t("emptyAction")}
+              </Button>
+            }
+          />
         ) : (
           <ul className="space-y-3">
             {items.map((item) => (

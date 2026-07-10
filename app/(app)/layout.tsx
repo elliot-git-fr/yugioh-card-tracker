@@ -1,7 +1,8 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Sidebar } from "@/components/layout/sidebar";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { AppShell } from "@/components/layout/app-shell";
+import { SIDEBAR_COOKIE_NAME } from "@/components/layout/sidebar-constants";
 import { Header } from "@/components/layout/header";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,14 +13,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   if (!user) redirect("/login");
 
+  const cookieStore = await cookies();
+  const defaultCollapsed = cookieStore.get(SIDEBAR_COOKIE_NAME)?.value === "1";
+
   return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-      <div className="flex flex-1 flex-col">
-        <Header email={user.email ?? ""} />
-        <main className="flex-1 px-4 pb-20 pt-6 md:px-8 md:pb-6">{children}</main>
-      </div>
-      <BottomNav />
-    </div>
+    <AppShell defaultCollapsed={defaultCollapsed} header={<Header email={user.email ?? ""} />}>
+      {children}
+    </AppShell>
   );
 }
