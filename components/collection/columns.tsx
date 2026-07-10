@@ -48,7 +48,7 @@ export const collectionColumns: ColumnDef<CollectionRow>[] = [
     cell: ({ row }) => (
       <div className="text-sm">
         <p className="truncate">{row.original.setName ?? "—"}</p>
-        <p className="truncate text-xs text-muted-foreground">{row.original.setRarity ?? ""}</p>
+        <p className="truncate text-xs text-muted-foreground">{row.original.setRarity || "—"}</p>
       </div>
     ),
   },

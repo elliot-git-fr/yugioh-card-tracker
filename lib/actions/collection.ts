@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ilike, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { insertAuditLog } from "@/lib/audit";
 import { db } from "@/lib/db";
@@ -102,7 +102,7 @@ export async function getCollectionFilterOptionsAction() {
         .selectDistinct({ value: cardPrints.setRarity })
         .from(userCollection)
         .innerJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
-        .where(and(eq(userCollection.userId, user.id), isNotNull(cardPrints.setRarity)))
+        .where(and(eq(userCollection.userId, user.id), ne(cardPrints.setRarity, "")))
         .orderBy(cardPrints.setRarity),
       tx
         .selectDistinct({ value: cards.type })

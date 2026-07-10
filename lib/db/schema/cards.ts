@@ -14,8 +14,12 @@ export const sets = pgTable(
   "sets",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    name: text("name").notNull(),
-    code: text("code").notNull().unique(),
+    // Business key. YGOPRODeck's `set_code` is NOT unique — e.g. "CT10"
+    // covers both "2013 Collectible Tins Wave 1" and "Wave 2", "ABPF" covers
+    // "Absolute Powerforce" and its Sneak Peek / Special Edition variants.
+    // `set_name` is the only field verified unique across all ~1021 sets.
+    name: text("name").notNull().unique(),
+    code: text("code").notNull(),
     numberOfCards: integer("number_of_cards"),
     releaseDate: timestamp("release_date", { withTimezone: true, mode: "date" }),
   },
@@ -65,7 +69,16 @@ export const cardPrints = pgTable(
       .references(() => cards.id, { onDelete: "cascade" }),
     setName: text("set_name").notNull(),
     setCode: text("set_code").notNull(),
-    setRarity: text("set_rarity"),
+    // NOT NULL + default '' on purpose: this column is part of the natural
+    // key below. Two NULLs are never equal in a Postgres unique constraint,
+    // so a nullable key column would silently defeat ON CONFLICT matching
+    // and let duplicate prints pile up on every sync instead of erroring.
+    // `set_rarity_code` (the short "(ScR)"-style code) is NOT part of the
+    // key: YGOPRODeck has real prints that share (card, set_code) with an
+    // empty rarity code but a different rarity label — e.g. "Iron Knight of
+    // Revolution" in 2017-EN002 has both "Extra Secret" and "Extra Secret
+    // Rare" rows, both with set_rarity_code: "".
+    setRarity: text("set_rarity").notNull().default(""),
     setRarityCode: text("set_rarity_code"),
     setPrice: numeric("set_price", { precision: 10, scale: 2 }),
     tcgDate: timestamp("tcg_date", { withTimezone: true, mode: "date" }),
@@ -75,6 +88,6 @@ export const cardPrints = pgTable(
     index("card_prints_card_id_idx").on(table.cardId),
     index("card_prints_set_code_idx").on(table.setCode),
     index("card_prints_set_rarity_idx").on(table.setRarity),
-    unique("card_prints_natural_key").on(table.cardId, table.setCode, table.setRarityCode),
+    unique("card_prints_natural_key").on(table.cardId, table.setCode, table.setName, table.setRarity),
   ],
 );

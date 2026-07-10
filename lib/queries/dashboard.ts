@@ -42,15 +42,19 @@ export async function getDashboardStats(userId: string) {
       .orderBy(sql`${userCollection.estimatedPrice} desc`)
       .limit(5);
 
+    // nullif(..., '') handles both cases that mean "no rarity": no print
+    // linked at all (LEFT JOIN produces SQL NULL) and a print whose rarity
+    // label is genuinely blank in the source data (card_prints.set_rarity
+    // is NOT NULL with default '', never SQL NULL, for rows that do exist).
     const byRarity = await tx
       .select({
-        rarity: sql<string>`coalesce(${cardPrints.setRarity}, 'Non spécifié')`.as("rarity"),
+        rarity: sql<string>`coalesce(nullif(${cardPrints.setRarity}, ''), 'Non spécifié')`.as("rarity"),
         count: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`.as("count"),
       })
       .from(userCollection)
       .leftJoin(cardPrints, eq(cardPrints.id, userCollection.cardPrintId))
       .where(eq(userCollection.userId, userId))
-      .groupBy(sql`coalesce(${cardPrints.setRarity}, 'Non spécifié')`)
+      .groupBy(sql`coalesce(nullif(${cardPrints.setRarity}, ''), 'Non spécifié')`)
       .orderBy(sql`count desc`);
 
     const bySet = await tx

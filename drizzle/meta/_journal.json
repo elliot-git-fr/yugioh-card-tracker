@@ -15,6 +15,13 @@
       "when": 1783591135370,
       "tag": "0001_enable_rls_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783620396593,
+      "tag": "0002_fix_set_natural_keys",
+      "breakpoints": true
     }
   ]
 }

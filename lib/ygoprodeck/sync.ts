@@ -13,6 +13,21 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return out;
 }
 
+/**
+ * A single `INSERT ... ON CONFLICT DO UPDATE` statement errors
+ * (`21000 ON CONFLICT DO UPDATE command cannot affect row a second time`)
+ * if two rows in the same statement target the same conflict key.
+ * YGOPRODeck's source data does contain such collisions, so every batch of
+ * rows we upsert is deduplicated by its natural key first — last occurrence
+ * wins, matching the "latest data wins" semantics `onConflictDoUpdate`
+ * already has across separate statements/runs.
+ */
+function dedupeByKey<T>(rows: T[], keyOf: (row: T) => string): T[] {
+  const byKey = new Map<string, T>();
+  for (const row of rows) byKey.set(keyOf(row), row);
+  return [...byKey.values()];
+}
+
 export async function getSyncState() {
   const [state] = await db.select().from(syncState).where(eq(syncState.source, SOURCE));
   return state ?? null;
@@ -38,7 +53,15 @@ export async function syncCardDatabase(remoteVersion: string) {
     setReleaseDateByName.set(s.set_name, s.tcg_date ? new Date(s.tcg_date) : null);
   }
 
-  for (const batch of chunk(ygoSets, CHUNK_SIZE)) {
+  // `set_code` is NOT a unique business key in YGOPRODeck's data (e.g.
+  // "CT10" is shared by "2013 Collectible Tins Wave 1" and "Wave 2", "ABPF"
+  // by "Absolute Powerforce" and its Sneak Peek / Special Edition variants
+  // — 137 of the ~1021 sets share a code with at least one other set).
+  // `set_name` is verified unique across the full dataset and is the
+  // conflict target below.
+  const dedupedSets = dedupeByKey(ygoSets, (s) => s.set_name);
+
+  for (const batch of chunk(dedupedSets, CHUNK_SIZE)) {
     await db
       .insert(sets)
       .values(
@@ -50,9 +73,9 @@ export async function syncCardDatabase(remoteVersion: string) {
         })),
       )
       .onConflictDoUpdate({
-        target: sets.code,
+        target: sets.name,
         set: {
-          name: rawSql`excluded.name`,
+          code: rawSql`excluded.code`,
           numberOfCards: rawSql`excluded.number_of_cards`,
           releaseDate: rawSql`excluded.release_date`,
         },
@@ -113,14 +136,19 @@ export async function syncCardDatabase(remoteVersion: string) {
   }
 
   let printCount = 0;
-  const printRows = ygoCards.flatMap((c) => {
+  const rawPrintRows = ygoCards.flatMap((c) => {
     const cardId = cardIdByYgoId.get(c.id);
     if (!cardId || !c.card_sets) return [];
     return c.card_sets.map((s) => ({
       cardId,
       setName: s.set_name,
       setCode: s.set_code,
-      setRarity: s.set_rarity ?? null,
+      // Never null: this column is part of the natural key below, and
+      // set_rarity is NOT NULL DEFAULT '' at the DB level. A NULL here
+      // would silently defeat ON CONFLICT matching (two NULLs are never
+      // "equal" in Postgres), letting duplicate print rows pile up on
+      // every sync instead of upserting them.
+      setRarity: s.set_rarity ?? "",
       setRarityCode: s.set_rarity_code ?? null,
       setPrice: s.set_price ?? null,
       tcgDate: setReleaseDateByName.get(s.set_name) ?? null,
@@ -128,15 +156,24 @@ export async function syncCardDatabase(remoteVersion: string) {
     }));
   });
 
+  // Natural key is (cardId, setCode, setName, setRarity) — set_rarity_code
+  // is excluded from the key: it's blank for ~3% of prints, including cases
+  // where two genuinely different rarity labels share the same blank code
+  // (e.g. "Iron Knight of Revolution" in 2017-EN002 has both "Extra Secret"
+  // and "Extra Secret Rare" rows, both with an empty set_rarity_code).
+  const printRows = dedupeByKey(
+    rawPrintRows,
+    (r) => `${r.cardId} ${r.setCode} ${r.setName} ${r.setRarity}`,
+  );
+
   for (const batch of chunk(printRows, CHUNK_SIZE)) {
     await db
       .insert(cardPrints)
       .values(batch)
       .onConflictDoUpdate({
-        target: [cardPrints.cardId, cardPrints.setCode, cardPrints.setRarityCode],
+        target: [cardPrints.cardId, cardPrints.setCode, cardPrints.setName, cardPrints.setRarity],
         set: {
-          setName: rawSql`excluded.set_name`,
-          setRarity: rawSql`excluded.set_rarity`,
+          setRarityCode: rawSql`excluded.set_rarity_code`,
           setPrice: rawSql`excluded.set_price`,
           tcgDate: rawSql`excluded.tcg_date`,
           updatedAt: rawSql`excluded.updated_at`,
@@ -153,5 +190,5 @@ export async function syncCardDatabase(remoteVersion: string) {
       set: { lastVersion: rawSql`excluded.last_version`, lastSyncedAt: rawSql`excluded.last_synced_at` },
     });
 
-  return { cardCount, printCount, setCount: ygoSets.length };
+  return { cardCount, printCount, setCount: dedupedSets.length };
 }
