@@ -15,6 +15,11 @@ export type AuditAction =
   | "collection.card_added"
   | "collection.card_deleted"
   | "collection.bulk_import"
+  | "collection.export.csv"
+  | "collection.export.json"
+  | "collection.import.started"
+  | "collection.import.completed"
+  | "collection.import.failed"
   | "sync.triggered_manual"
   | "sync.completed";
 

@@ -31,7 +31,7 @@ export async function MostValuable({ items, totalEstimatedValue }: { items: Item
           <ul className="space-y-3">
             {items.map((item) => (
               <li key={item.id} className="flex items-center gap-3">
-                <CardThumb src={item.imageUrlSmall} alt={item.cardName} className="w-10" />
+                <CardThumb src={item.imageUrlSmall} alt={item.cardName} className="w-10" sizes="40px" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{item.cardName}</p>
                   <p className="text-xs text-muted-foreground">

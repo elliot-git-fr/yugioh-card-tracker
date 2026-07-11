@@ -9,7 +9,7 @@
     "catalogue": "Catalogue",
     "collection": "Collection",
     "settings": "Paramètres",
-    "security": "Sécurité",
+    "scanner": "Scanner",
     "collectionProgress": "Progression",
     "toggleTheme": "Changer de thème",
     "logout": "Se déconnecter",
@@ -104,7 +104,13 @@
     "account": {
       "title": "Compte"
     },
-    "manageSecurity": "Gérer la sécurité",
+    "appearance": {
+      "title": "Apparence",
+      "description": "Choisissez le thème de l'application",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
     "language": {
       "title": "Langue",
       "description": "Langue d'affichage de l'application",
@@ -117,7 +123,6 @@
     "security": {
       "title": "Sécurité",
       "description": "Gérez l'authentification et la sécurité de votre compte",
-      "backToSettings": "Retour aux paramètres",
       "mfa": {
         "title": "Double authentification (MFA)",
         "description": "Protégez votre compte avec un code à usage unique",
@@ -151,6 +156,130 @@
         "submit": "Supprimer définitivement mon compte",
         "wrongPassword": "Mot de passe incorrect.",
         "genericError": "Impossible de supprimer le compte. Contactez le support."
+      }
+    },
+    "importExport": {
+      "title": "Import et export",
+      "description": "Sauvegardez ou transférez votre collection",
+      "export": {
+        "title": "Exporter",
+        "csvButton": "Exporter en CSV",
+        "jsonButton": "Exporter une sauvegarde JSON",
+        "jsonDescription": "Le format JSON contient l'intégralité de vos données et est recommandé pour sauvegarder puis restaurer votre collection."
+      },
+      "import": {
+        "title": "Importer",
+        "startButton": "Importer une collection"
+      },
+      "wizard": {
+        "cancel": "Annuler",
+        "analyzing": "Analyse du fichier en cours...",
+        "importingProgress": "Import en cours, ne fermez pas cette page...",
+        "importFailedToast": "L'import a échoué. Réessayez.",
+        "steps": {
+          "file": "Choisir un fichier",
+          "analyzing": "Analyse",
+          "mapping": "Correspondance des colonnes",
+          "preview": "Aperçu et options",
+          "importing": "Import en cours",
+          "report": "Résultat"
+        },
+        "fileStep": {
+          "description": "Sélectionnez un fichier CSV ou JSON exporté par l'application, ou un CSV générique.",
+          "chooseFile": "Choisir un fichier",
+          "acceptedFormats": "Formats acceptés : .csv, .json (5 Mo maximum)",
+          "reading": "Lecture du fichier...",
+          "invalidType": "Ce type de fichier n'est pas accepté. Utilisez un fichier .csv ou .json.",
+          "tooLarge": "Ce fichier est trop volumineux (5 Mo maximum).",
+          "emptyFile": "Ce fichier est vide.",
+          "readError": "Impossible de lire ce fichier.",
+          "errors": {
+            "invalid_json": "Ce fichier JSON est invalide ou corrompu.",
+            "unsupported_version": "Cette sauvegarde a été créée par une version incompatible de l'application.",
+            "empty_file": "Ce fichier ne contient aucune donnée.",
+            "generic": "Une erreur est survenue lors de l'analyse du fichier."
+          }
+        },
+        "mappingStep": {
+          "description": "Associez les colonnes de votre fichier aux champs de la collection.",
+          "noColumn": "Aucune colonne",
+          "confirm": "Valider la correspondance"
+        },
+        "fields": {
+          "cardName": "Nom de la carte",
+          "ygoprodeckId": "Identifiant YGOPRODeck",
+          "setName": "Extension",
+          "setCode": "Code d'impression",
+          "rarity": "Rareté",
+          "language": "Langue",
+          "condition": "État",
+          "quantity": "Quantité",
+          "purchasePrice": "Prix d'achat",
+          "notes": "Notes"
+        },
+        "previewStep": {
+          "summary": {
+            "total": "Total",
+            "ready": "Prêtes",
+            "ambiguous": "Ambiguës",
+            "duplicate": "Doublons",
+            "invalid": "Invalides"
+          },
+          "table": {
+            "row": "Ligne",
+            "status": "Statut",
+            "card": "Carte",
+            "details": "Détails",
+            "qty": "Qté",
+            "pageInfo": "Page {page} sur {pageCount}"
+          }
+        },
+        "status": {
+          "ready": "Prête",
+          "ambiguous": "Ambiguë",
+          "invalid": "Invalide",
+          "duplicate": "Doublon",
+          "ignored": "Ignorée"
+        },
+        "errors": {
+          "cardNotFound": "Carte introuvable dans le catalogue",
+          "printNotFound": "Impression introuvable",
+          "invalidQuantity": "Quantité invalide",
+          "invalidPrice": "Prix invalide",
+          "missingCardIdentifier": "Aucun nom de carte ni identifiant fourni",
+          "unknown": "Erreur inconnue"
+        },
+        "optionsStep": {
+          "description": "{count, plural, =0 {Aucun doublon détecté.} one {Un doublon a été détecté.} other {# doublons ont été détectés.}} Que faire ?",
+          "legend": "Stratégie pour les doublons",
+          "noRowsReady": "Aucune ligne prête à être importée.",
+          "confirm": "Lancer l'import",
+          "importing": "Import en cours...",
+          "strategies": {
+            "merge": {
+              "title": "Fusionner les quantités",
+              "description": "Ajoute la quantité importée à l'exemplaire déjà présent."
+            },
+            "skip": {
+              "title": "Ignorer les doublons",
+              "description": "Laisse l'exemplaire déjà présent inchangé."
+            },
+            "replace": {
+              "title": "Remplacer l'exemplaire existant",
+              "description": "Écrase la quantité, le prix et les notes de l'exemplaire déjà présent."
+            }
+          }
+        },
+        "report": {
+          "imported": "Ajoutées",
+          "merged": "Fusionnées",
+          "replaced": "Remplacées",
+          "skipped": "Ignorées",
+          "failed": "Échouées",
+          "rowError": "Ligne {row}",
+          "viewCollection": "Voir ma collection",
+          "close": "Fermer"
+        }
       }
     }
   },
@@ -235,6 +364,43 @@
       "noMissingCardsDescription": "Vous possédez déjà toutes les cartes de cette extension.",
       "notFoundTitle": "Extension introuvable",
       "notFoundDescription": "Cette extension n'existe pas ou plus."
+    }
+  },
+  "scanner": {
+    "capture": "Capturer",
+    "flipCamera": "Changer de caméra",
+    "retake": "Reprendre",
+    "continue": "Continuer",
+    "analyzing": "Analyse de l'image...",
+    "searching": "Recherche dans le catalogue...",
+    "detectedAs": "Nom détecté",
+    "noTextDetected": "Aucun texte détecté",
+    "noMatchTitle": "Aucune carte trouvée",
+    "noMatchDescription": "Essayez de reprendre la photo avec un meilleur cadrage et un bon éclairage.",
+    "selectMatch": "Sélectionnez la carte correspondante",
+    "addedTitle": "Carte ajoutée à votre collection",
+    "scanAnother": "Scanner une autre carte",
+    "goToCollection": "Voir ma collection",
+    "steps": {
+      "camera": "Caméra",
+      "analyze": "Analyse",
+      "search": "Recherche",
+      "confirm": "Confirmation",
+      "add": "Ajout",
+      "close": "Fermer le scanner"
+    },
+    "errors": {
+      "permissionDeniedTitle": "Accès à la caméra refusé",
+      "permissionDeniedDescription": "Autorisez l'accès à la caméra dans les réglages de votre navigateur pour scanner une carte.",
+      "notFoundTitle": "Aucune caméra détectée",
+      "notFoundDescription": "Cet appareil ne semble pas avoir de caméra disponible.",
+      "notSupportedTitle": "Fonctionnalité non disponible",
+      "notSupportedDescription": "Votre navigateur ne prend pas en charge l'accès à la caméra.",
+      "unknownTitle": "Impossible d'ouvrir la caméra",
+      "unknownDescription": "Une erreur inattendue est survenue. Réessayez.",
+      "retry": "Réessayer",
+      "ocrFailed": "L'analyse de l'image a échoué. Réessayez.",
+      "searchFailed": "La recherche dans le catalogue a échoué. Réessayez."
     }
   },
   "collection": {

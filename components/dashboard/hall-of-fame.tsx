@@ -32,7 +32,7 @@ function CardAwardTile({
       href={`/catalogue/${cardId}`}
       className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:border-primary/40 hover:bg-muted/50"
     >
-      <CardThumb src={imageUrlSmall} alt={name} className="w-12 shrink-0" />
+      <CardThumb src={imageUrlSmall} alt={name} className="w-12 shrink-0" sizes="48px" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Icon className="size-3.5" />

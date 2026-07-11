@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -6,11 +5,13 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { LocaleSelect } from "@/components/settings/locale-select";
 import { PreferredCardLanguageSelect } from "@/components/settings/preferred-card-language-select";
+import { ThemeSelect } from "@/components/settings/theme-select";
+import { SecuritySettings } from "@/components/settings/security-settings";
+import { ImportExportSettings } from "@/components/settings/import-export-settings";
+import { DangerZone } from "@/components/settings/danger-zone";
 import type { Locale } from "@/i18n/locales";
-import { ShieldCheck } from "lucide-react";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -19,11 +20,15 @@ export default async function SettingsPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [profile] = await db
-    .select({ locale: profiles.locale, preferredCardLanguage: profiles.preferredCardLanguage })
-    .from(profiles)
-    .where(eq(profiles.id, user.id))
-    .limit(1);
+  const [[profile], { data: mfaData }] = await Promise.all([
+    db
+      .select({ locale: profiles.locale, preferredCardLanguage: profiles.preferredCardLanguage })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1),
+    supabase.auth.mfa.listFactors(),
+  ]);
+  const verifiedTotp = mfaData?.totp.find((f) => f.status === "verified") ?? null;
 
   const t = await getTranslations("settings");
 
@@ -39,12 +44,6 @@ export default async function SettingsPage() {
           <CardTitle className="text-base">{t("account.title")}</CardTitle>
           <CardDescription>{user.email}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button variant="outline" render={<Link href="/settings/security" />}>
-            <ShieldCheck className="size-4" />
-            {t("manageSecurity")}
-          </Button>
-        </CardContent>
       </Card>
 
       <Card>
@@ -64,6 +63,22 @@ export default async function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t("appearance.title")}</CardTitle>
+          <CardDescription>{t("appearance.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ThemeSelect />
+        </CardContent>
+      </Card>
+
+      <SecuritySettings initialFactor={verifiedTotp ? { id: verifiedTotp.id, status: verifiedTotp.status } : null} />
+
+      <ImportExportSettings />
+
+      <DangerZone />
     </div>
   );
 }

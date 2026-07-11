@@ -32,7 +32,7 @@ export function AppShell({
       <Sidebar collapsed={collapsed} onToggle={toggle} />
       <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200", collapsed ? "md:ml-16" : "md:ml-60")}>
         {header}
-        <main className="flex-1 px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:pb-6">{children}</main>
+        <main className="flex-1 px-4 pt-6 pb-[calc(4rem+env(safe-area-inset-bottom))] md:px-8 md:pb-6">{children}</main>
       </div>
       <BottomNav />
     </div>

@@ -17,9 +17,10 @@ async function requireUser() {
 }
 
 // Must match the index expression in lib/db/schema/cards.ts
-// (public.immutable_unaccent) for these searches to actually use the index.
+// (lower(public.immutable_unaccent(...))) for these searches to actually use
+// the index — see the same helper in lib/actions/catalogue.ts for details.
 function unaccentIlike(column: unknown, term: string) {
-  return sql`public.immutable_unaccent(${column}) ilike public.immutable_unaccent(${`%${term}%`})`;
+  return sql`lower(public.immutable_unaccent(${column})) like lower(public.immutable_unaccent(${`%${term}%`}))`;
 }
 
 export async function getSetProgressListAction(rawQuery: unknown) {

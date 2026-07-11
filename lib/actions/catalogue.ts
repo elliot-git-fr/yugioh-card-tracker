@@ -17,9 +17,13 @@ async function requireUser() {
 }
 
 // Must match the index expression in lib/db/schema/cards.ts
-// (public.immutable_unaccent) for these searches to actually use the index.
+// (lower(public.immutable_unaccent(...))) for these searches to actually use
+// the index. `ilike` alone doesn't reliably match a functional btree/trigram
+// index built on a `lower(...)` expression — explicit `lower()` + `like` on
+// both sides does (measured: ~1.4s parallel seq scan down to a few ms with
+// the matching index in place, see the Lot 2C performance audit).
 function unaccentIlike(column: SQL, term: string) {
-  return sql`public.immutable_unaccent(${column}) ilike public.immutable_unaccent(${`%${term}%`})`;
+  return sql`lower(public.immutable_unaccent(${column})) like lower(public.immutable_unaccent(${`%${term}%`}))`;
 }
 
 export async function getCatalogueAction(rawQuery: unknown) {

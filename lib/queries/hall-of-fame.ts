@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { withUserRLS } from "@/lib/db/with-rls";
 import { cardPrints, cards, userCollection } from "@/lib/db/schema";
-import { buildSetStatsSubquery } from "./collection-progress";
+import type { SetProgressRow } from "./collection-progress";
 
 type CardAward = {
   cardId: string;
@@ -11,12 +11,18 @@ type CardAward = {
   imageUrlSmall: string | null;
 };
 
-export type HallOfFame = {
+// The UI-facing shape rendered by <HallOfFame>: the two set-completion
+// awards are filled in by the dashboard page from getDashboardSetInsights
+// (see below) rather than by this function.
+export type HallOfFame = CardAwards & {
+  mostCompletedSet: SetProgressRow | null;
+  leastCompletedSet: SetProgressRow | null;
+};
+
+type CardAwards = {
   mostExpensive: (CardAward & { price: number }) | null;
   oldest: (CardAward & { tcgDate: Date | null }) | null;
   mostRecent: (CardAward & { createdAt: Date }) | null;
-  mostCompletedSet: { setName: string; ownedCards: number; totalCards: number; percent: number } | null;
-  leastCompletedSet: { setName: string; ownedCards: number; totalCards: number; percent: number } | null;
   topRarity: { rarity: string; quantity: number } | null;
   topLanguage: { language: string; quantity: number } | null;
 };
@@ -26,8 +32,13 @@ export type HallOfFame = {
  * exist yet for this user (e.g. no priced entries, no entry with a specific
  * print picked), the corresponding field is null and the UI must hide that
  * award rather than invent a value.
+ *
+ * Deliberately does NOT compute the two set-completion awards — those come
+ * from getDashboardSetInsights, which the dashboard page also uses for the
+ * "top sets" widget. Computing them here too used to mean the full
+ * card_prints aggregation ran twice per dashboard load.
  */
-export async function getHallOfFame(userId: string): Promise<HallOfFame> {
+export async function getHallOfFame(userId: string): Promise<CardAwards> {
   return withUserRLS(userId, async (tx) => {
     const imageExpr = sql<string | null>`coalesce(${cards.imageUrlSmall}, ${cards.ygoprodeckImageUrlSmall})`;
     const priceExpr = sql`coalesce(${userCollection.estimatedPrice}, ${userCollection.purchasePrice})`;
@@ -100,25 +111,6 @@ export async function getHallOfFame(userId: string): Promise<HallOfFame> {
         .limit(1),
     ]);
 
-    const setStats = buildSetStatsSubquery(tx, userId);
-    const percentSql = sql<number>`round(${setStats.ownedCards}::numeric / nullif(${setStats.totalCards}, 0) * 100)`;
-    const startedSets = sql`${setStats.ownedCards} > 0`;
-
-    const [[mostCompletedSet], [leastCompletedSet]] = await Promise.all([
-      tx
-        .select({ setName: setStats.setName, totalCards: setStats.totalCards, ownedCards: setStats.ownedCards, percent: percentSql })
-        .from(setStats)
-        .where(startedSets)
-        .orderBy(sql`${percentSql} desc`)
-        .limit(1),
-      tx
-        .select({ setName: setStats.setName, totalCards: setStats.totalCards, ownedCards: setStats.ownedCards, percent: percentSql })
-        .from(setStats)
-        .where(startedSets)
-        .orderBy(sql`${percentSql} asc`)
-        .limit(1),
-    ]);
-
     const mostExpensive = mostExpensiveRows[0];
     const oldest = oldestRows[0];
     const mostRecent = mostRecentRows[0];
@@ -129,8 +121,6 @@ export async function getHallOfFame(userId: string): Promise<HallOfFame> {
       mostExpensive: mostExpensive ? { ...mostExpensive, price: Number(mostExpensive.price) } : null,
       oldest: oldest ?? null,
       mostRecent: mostRecent ?? null,
-      mostCompletedSet: mostCompletedSet ?? null,
-      leastCompletedSet: leastCompletedSet ?? null,
       topRarity: topRarity ?? null,
       topLanguage: topLanguage ?? null,
     };

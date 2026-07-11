@@ -64,7 +64,7 @@ export function AddCardDialog({ defaultLanguage = "fr" }: { defaultLanguage?: st
                     onClick={() => setSelected(card)}
                     className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-muted"
                   >
-                    <CardThumb src={card.imageUrlSmall} alt={card.name} className="w-9" />
+                    <CardThumb src={card.imageUrlSmall} alt={card.name} className="w-9" sizes="36px" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{card.name}</p>
                       <p className="text-xs text-muted-foreground">{card.type}</p>

@@ -43,6 +43,20 @@
       "when": 1783692534219,
       "tag": "0005_default_collection_language_fr",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1783753609602,
+      "tag": "0006_search_performance_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1783755146829,
+      "tag": "0007_add_purchased_at",
+      "breakpoints": true
     }
   ]
 }

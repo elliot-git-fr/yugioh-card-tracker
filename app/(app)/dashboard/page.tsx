@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboardStats } from "@/lib/queries/dashboard";
 import { getHallOfFame } from "@/lib/queries/hall-of-fame";
-import { getSetProgressPage } from "@/lib/queries/collection-progress";
+import { getDashboardSetInsights } from "@/lib/queries/collection-progress";
 import { GlobalProgress } from "@/components/dashboard/global-progress";
 import { HallOfFame } from "@/components/dashboard/hall-of-fame";
 import { RecentAdditions } from "@/components/dashboard/recent-additions";
@@ -21,11 +21,20 @@ export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
   const tLanguages = await getTranslations("cardLanguages");
 
-  const [stats, hallOfFame, topSets] = await Promise.all([
+  // getDashboardSetInsights computes the per-set completion aggregation
+  // exactly once and feeds both the "top sets" widget and the Hall of
+  // Fame's set-completion awards — it used to run twice (once inside
+  // getHallOfFame, once here) plus an unused pagination count query.
+  const [stats, setInsights, hallOfFameAwards] = await Promise.all([
     getDashboardStats(user.id, t("unspecified")),
+    getDashboardSetInsights(user.id, 10),
     getHallOfFame(user.id),
-    getSetProgressPage(user.id, { sortBy: "percent", sortDir: "desc", page: 1, pageSize: 10 }),
   ]);
+  const hallOfFame = {
+    ...hallOfFameAwards,
+    mostCompletedSet: setInsights.mostCompletedSet,
+    leastCompletedSet: setInsights.leastCompletedSet,
+  };
 
   const languageLabel = (bucket: string) => {
     if (bucket === "other") return t("languageBreakdown.other");
@@ -64,7 +73,7 @@ export default async function DashboardPage() {
             percent: totalLanguageCopies > 0 ? Math.round((l.count / totalLanguageCopies) * 100) : 0,
           }))}
         />
-        <TopSetsProgress items={topSets.rows} />
+        <TopSetsProgress items={setInsights.topSets} />
         <RecentAdditions items={stats.recentAdditions} />
       </div>
     </div>

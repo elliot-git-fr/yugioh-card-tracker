@@ -5,16 +5,18 @@ import { cardPrints, cards, userCollection } from "@/lib/db/schema";
 
 export async function getDashboardStats(userId: string, unspecifiedLabel: string) {
   return withUserRLS(userId, async (tx) => {
+    // totalCardsInCatalog is an independent scalar (count of the whole
+    // catalogue, unrelated to this user) folded into the same round trip as
+    // the user's own totals via a subquery, instead of a separate query.
     const [totals] = await tx
       .select({
         totalCards: sql<number>`coalesce(sum(${userCollection.quantity}), 0)::int`,
         uniqueCards: sql<number>`count(distinct ${userCollection.cardId})::int`,
         estimatedValue: sql<string>`coalesce(sum(coalesce(${userCollection.estimatedPrice}, ${userCollection.purchasePrice}, 0) * ${userCollection.quantity}), 0)`,
+        totalCardsInCatalog: sql<number>`(select count(*) from ${cards})::int`,
       })
       .from(userCollection)
       .where(eq(userCollection.userId, userId));
-
-    const [{ totalCardsInCatalog }] = await tx.select({ totalCardsInCatalog: sql<number>`count(*)::int` }).from(cards);
 
     const recentAdditions = await tx
       .select({
@@ -98,7 +100,7 @@ export async function getDashboardStats(userId: string, unspecifiedLabel: string
       totalCards: totals?.totalCards ?? 0,
       uniqueCards: totals?.uniqueCards ?? 0,
       estimatedValue: Number(totals?.estimatedValue ?? 0),
-      totalCardsInCatalog,
+      totalCardsInCatalog: totals?.totalCardsInCatalog ?? 0,
       recentAdditions,
       mostValuable,
       byRarity,

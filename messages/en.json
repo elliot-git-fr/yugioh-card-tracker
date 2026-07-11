@@ -9,7 +9,7 @@
     "catalogue": "Catalogue",
     "collection": "Collection",
     "settings": "Settings",
-    "security": "Security",
+    "scanner": "Scanner",
     "collectionProgress": "Progress",
     "toggleTheme": "Toggle theme",
     "logout": "Sign out",
@@ -104,7 +104,13 @@
     "account": {
       "title": "Account"
     },
-    "manageSecurity": "Manage security",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Choose the application's theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
     "language": {
       "title": "Language",
       "description": "Application display language",
@@ -117,7 +123,6 @@
     "security": {
       "title": "Security",
       "description": "Manage your account's authentication and security",
-      "backToSettings": "Back to settings",
       "mfa": {
         "title": "Two-factor authentication (MFA)",
         "description": "Protect your account with a one-time code",
@@ -151,6 +156,130 @@
         "submit": "Permanently delete my account",
         "wrongPassword": "Incorrect password.",
         "genericError": "Could not delete the account. Please contact support."
+      }
+    },
+    "importExport": {
+      "title": "Import & export",
+      "description": "Back up or transfer your collection",
+      "export": {
+        "title": "Export",
+        "csvButton": "Export as CSV",
+        "jsonButton": "Export a JSON backup",
+        "jsonDescription": "The JSON format contains all of your data and is recommended for backing up and restoring your collection."
+      },
+      "import": {
+        "title": "Import",
+        "startButton": "Import a collection"
+      },
+      "wizard": {
+        "cancel": "Cancel",
+        "analyzing": "Analyzing the file...",
+        "importingProgress": "Import in progress, don't close this page...",
+        "importFailedToast": "The import failed. Please try again.",
+        "steps": {
+          "file": "Choose a file",
+          "analyzing": "Analysis",
+          "mapping": "Column mapping",
+          "preview": "Preview & options",
+          "importing": "Importing",
+          "report": "Result"
+        },
+        "fileStep": {
+          "description": "Select a CSV or JSON file exported by the app, or a generic CSV.",
+          "chooseFile": "Choose a file",
+          "acceptedFormats": "Accepted formats: .csv, .json (5 MB max)",
+          "reading": "Reading the file...",
+          "invalidType": "This file type isn't accepted. Use a .csv or .json file.",
+          "tooLarge": "This file is too large (5 MB max).",
+          "emptyFile": "This file is empty.",
+          "readError": "Couldn't read this file.",
+          "errors": {
+            "invalid_json": "This JSON file is invalid or corrupted.",
+            "unsupported_version": "This backup was created by an incompatible version of the app.",
+            "empty_file": "This file doesn't contain any data.",
+            "generic": "Something went wrong while analyzing the file."
+          }
+        },
+        "mappingStep": {
+          "description": "Match your file's columns to the collection's fields.",
+          "noColumn": "No column",
+          "confirm": "Confirm mapping"
+        },
+        "fields": {
+          "cardName": "Card name",
+          "ygoprodeckId": "YGOPRODeck ID",
+          "setName": "Set",
+          "setCode": "Print code",
+          "rarity": "Rarity",
+          "language": "Language",
+          "condition": "Condition",
+          "quantity": "Quantity",
+          "purchasePrice": "Purchase price",
+          "notes": "Notes"
+        },
+        "previewStep": {
+          "summary": {
+            "total": "Total",
+            "ready": "Ready",
+            "ambiguous": "Ambiguous",
+            "duplicate": "Duplicates",
+            "invalid": "Invalid"
+          },
+          "table": {
+            "row": "Row",
+            "status": "Status",
+            "card": "Card",
+            "details": "Details",
+            "qty": "Qty",
+            "pageInfo": "Page {page} of {pageCount}"
+          }
+        },
+        "status": {
+          "ready": "Ready",
+          "ambiguous": "Ambiguous",
+          "invalid": "Invalid",
+          "duplicate": "Duplicate",
+          "ignored": "Ignored"
+        },
+        "errors": {
+          "cardNotFound": "Card not found in the catalogue",
+          "printNotFound": "Print not found",
+          "invalidQuantity": "Invalid quantity",
+          "invalidPrice": "Invalid price",
+          "missingCardIdentifier": "No card name or identifier provided",
+          "unknown": "Unknown error"
+        },
+        "optionsStep": {
+          "description": "{count, plural, =0 {No duplicates detected.} one {One duplicate was detected.} other {# duplicates were detected.}} What should happen?",
+          "legend": "Duplicate strategy",
+          "noRowsReady": "No rows are ready to be imported.",
+          "confirm": "Start import",
+          "importing": "Importing...",
+          "strategies": {
+            "merge": {
+              "title": "Merge quantities",
+              "description": "Adds the imported quantity to the copy you already own."
+            },
+            "skip": {
+              "title": "Skip duplicates",
+              "description": "Leaves the copy you already own unchanged."
+            },
+            "replace": {
+              "title": "Replace the existing copy",
+              "description": "Overwrites the quantity, price and notes of the copy you already own."
+            }
+          }
+        },
+        "report": {
+          "imported": "Added",
+          "merged": "Merged",
+          "replaced": "Replaced",
+          "skipped": "Skipped",
+          "failed": "Failed",
+          "rowError": "Row {row}",
+          "viewCollection": "View my collection",
+          "close": "Close"
+        }
       }
     }
   },
@@ -235,6 +364,43 @@
       "noMissingCardsDescription": "You already own every card from this set.",
       "notFoundTitle": "Set not found",
       "notFoundDescription": "This set doesn't exist (anymore)."
+    }
+  },
+  "scanner": {
+    "capture": "Capture",
+    "flipCamera": "Switch camera",
+    "retake": "Retake",
+    "continue": "Continue",
+    "analyzing": "Analyzing image...",
+    "searching": "Searching the catalogue...",
+    "detectedAs": "Detected name",
+    "noTextDetected": "No text detected",
+    "noMatchTitle": "No matching card found",
+    "noMatchDescription": "Try retaking the photo with better framing and lighting.",
+    "selectMatch": "Select the matching card",
+    "addedTitle": "Card added to your collection",
+    "scanAnother": "Scan another card",
+    "goToCollection": "Go to my collection",
+    "steps": {
+      "camera": "Camera",
+      "analyze": "Analyze",
+      "search": "Search",
+      "confirm": "Confirm",
+      "add": "Add",
+      "close": "Close scanner"
+    },
+    "errors": {
+      "permissionDeniedTitle": "Camera access denied",
+      "permissionDeniedDescription": "Allow camera access in your browser settings to scan a card.",
+      "notFoundTitle": "No camera detected",
+      "notFoundDescription": "This device doesn't seem to have an available camera.",
+      "notSupportedTitle": "Feature unavailable",
+      "notSupportedDescription": "Your browser doesn't support camera access.",
+      "unknownTitle": "Couldn't open the camera",
+      "unknownDescription": "An unexpected error occurred. Please try again.",
+      "retry": "Retry",
+      "ocrFailed": "Image analysis failed. Please try again.",
+      "searchFailed": "Catalogue search failed. Please try again."
     }
   },
   "collection": {

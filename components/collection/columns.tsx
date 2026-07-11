@@ -52,7 +52,7 @@ export function getCollectionColumns({
       header: t("table.card"),
       cell: ({ row }) => (
         <Link href={`/catalogue/${row.original.cardId}`} className="flex items-center gap-3">
-          <CardThumb src={row.original.imageUrlSmall} alt={row.original.cardName} className="w-10" />
+          <CardThumb src={row.original.imageUrlSmall} alt={row.original.cardName} className="w-10" sizes="40px" />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{row.original.cardName}</p>
             <p className="truncate text-xs text-muted-foreground">

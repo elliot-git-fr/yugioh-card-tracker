@@ -77,7 +77,7 @@ export function AddCardForm({
       className="space-y-4"
     >
       <div className="flex items-center gap-3 rounded-md bg-muted p-2">
-        <CardThumb src={card.imageUrlSmall} alt={card.name} className="w-10" />
+        <CardThumb src={card.imageUrlSmall} alt={card.name} className="w-10" sizes="40px" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{card.name}</p>
           <p className="text-xs text-muted-foreground">{card.type}</p>

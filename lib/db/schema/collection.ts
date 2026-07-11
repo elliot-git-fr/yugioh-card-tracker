@@ -31,6 +31,10 @@ export const userCollection = pgTable(
     isFoil: boolean("is_foil").notNull().default(false),
     purchasePrice: numeric("purchase_price", { precision: 10, scale: 2 }),
     estimatedPrice: numeric("estimated_price", { precision: 10, scale: 2 }),
+    // Nullable: not collected by the manual add-card form (out of scope for
+    // now), but exported/imported by the collection backup feature so a
+    // JSON round-trip doesn't silently lose it if a future form sets it.
+    purchasedAt: timestamp("purchased_at", { withTimezone: true, mode: "date" }),
     storageLocation: text("storage_location"),
     notes: text("notes"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

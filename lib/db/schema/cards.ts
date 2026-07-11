@@ -80,6 +80,16 @@ export const cards = pgTable(
     // — see the migration) rather than the bare unaccent() function.
     index("cards_name_unaccent_idx").on(sql`lower(public.immutable_unaccent(${table.name}))`),
     index("cards_name_fr_unaccent_idx").on(sql`lower(public.immutable_unaccent(${table.nameFr}))`),
+    // The two indexes above are plain btree — they can't accelerate a
+    // `%term%` (both-sides-wildcard) search, only a leading-anchor one.
+    // Search always looks for the term anywhere in the name, so it needs a
+    // trigram (pg_trgm) GIN index instead — measured ~650x faster on this
+    // table (see the Lot 2C performance audit).
+    index("cards_name_trgm_idx").using("gin", sql`lower(public.immutable_unaccent(${table.name})) gin_trgm_ops`),
+    index("cards_name_fr_trgm_idx").using(
+      "gin",
+      sql`lower(public.immutable_unaccent(${table.nameFr})) gin_trgm_ops`,
+    ),
   ],
 );
 
@@ -111,6 +121,12 @@ export const cardPrints = pgTable(
     index("card_prints_card_id_idx").on(table.cardId),
     index("card_prints_set_code_idx").on(table.setCode),
     index("card_prints_set_rarity_idx").on(table.setRarity),
+    // set_name is filtered/grouped on constantly (catalogue set filter,
+    // collection-progress set detail, dashboard per-set aggregation) but
+    // was previously only reachable via the natural-key composite index
+    // below, where it isn't the leading column — measured ~800x faster
+    // with its own index (see the Lot 2C performance audit).
+    index("card_prints_set_name_idx").on(table.setName),
     unique("card_prints_natural_key").on(table.cardId, table.setCode, table.setName, table.setRarity),
   ],
 );

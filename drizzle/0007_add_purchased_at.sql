@@ -1,0 +1,1 @@
+ALTER TABLE "user_collection" ADD COLUMN IF NOT EXISTS "purchased_at" timestamp with time zone;

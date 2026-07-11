@@ -64,7 +64,7 @@ export function CatalogueListView({
               <TableRow key={card.id}>
                 <TableCell>
                   <Link href={`/catalogue/${card.id}`} className="flex items-center gap-3">
-                    <CardThumb src={card.imageUrlSmall} alt={card.name} className="w-10" />
+                    <CardThumb src={card.imageUrlSmall} alt={card.name} className="w-10" sizes="40px" />
                     <div className="min-w-0">
                       <CardName card={card} locale={locale} className="block truncate text-sm font-medium" />
                       {card.archetype ? (
