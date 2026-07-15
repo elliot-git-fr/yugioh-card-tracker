@@ -2,14 +2,37 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "indexed-tracy-chairs-copying.trycloudflare.com",
+    "192.168.0.192",
+  ],
+
+  turbopack: {
+    resolveAlias: {
+      // @techstark/opencv-js (lazy-loaded only on /scanner, see
+      // lib/scanner/opencv/load-opencv.ts) references fs/path/crypto inside
+      // Node-only branches that never run in the browser — but Turbopack
+      // still needs to resolve the require() calls at bundle time. The
+      // `browser` condition scopes this stub to client bundles only, so
+      // server code (API routes, actions, scripts) keeps using real Node
+      // built-ins untouched.
+      fs: { browser: "./lib/scanner/opencv/empty-node-module.js" },
+      path: { browser: "./lib/scanner/opencv/empty-node-module.js" },
+      crypto: { browser: "./lib/scanner/opencv/empty-node-module.js" },
+    },
+  },
+
   images: {
     remotePatterns: [
-      // Supabase Storage — where mirrored card images are served from.
-      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
-      // Temporary fallback only, used for cards whose image hasn't been
-      // mirrored yet by the sync job — see the image mirroring strategy in
-      // the project plan.
-      { protocol: "https", hostname: "images.ygoprodeck.com" },
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.ygoprodeck.com",
+      },
     ],
   },
 };

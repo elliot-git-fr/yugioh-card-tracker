@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# local scanner test photos — never commit real card photos or test images
+/fixtures/scanner
+
 # next.js
 /.next/
 /out/
